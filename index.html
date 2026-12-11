@@ -1,0 +1,3033 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eco-Lab Pro｜HKDSE 生物科第 19 章：生態系互動實驗室</title>
+  <style>
+    :root {
+      --bg-base: #f2f7f3;
+      --bg-warm: #f9f6ee;
+      --glass-bg: rgba(255, 255, 255, 0.80);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --glass-border: rgba(16, 185, 129, 0.22);
+      --emerald-900: #064e3b;
+      --emerald-800: #065f46;
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+      --sage-600: #4d7c0f;
+      --sage-100: #ecfccb;
+      --earth-800: #78350f;
+      --earth-600: #b45309;
+      --earth-500: #d97706;
+      --earth-100: #fef3c7;
+      --earth-50: #fffbeb;
+      --rose-600: #e11d48;
+      --rose-100: #ffe4e6;
+      --slate-800: #1e293b;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --shadow-soft: 0 12px 34px -12px rgba(6, 78, 59, 0.14);
+      --shadow-card: 0 6px 20px -6px rgba(6, 78, 59, 0.10);
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang HK", "Noto Sans TC", "Microsoft JhengHei", "Helvetica Neue", sans-serif;
+      color: var(--slate-800);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 88% 15%, rgba(217, 119, 6, 0.12) 0%, transparent 36%),
+        radial-gradient(circle at 75% 85%, rgba(77, 124, 15, 0.12) 0%, transparent 42%),
+        linear-gradient(155deg, var(--bg-base) 0%, var(--bg-warm) 100%);
+      min-height: 100vh;
+      line-height: 1.6;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    /* Teacher / Projector Mode */
+    body.teacher-mode {
+      font-size: 18px;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.20) 0%, transparent 40%),
+        linear-gradient(155deg, #eef6f0 0%, #faf7ed 100%);
+    }
+
+    body.teacher-mode .app-shell {
+      max-width: 1400px;
+    }
+
+    body.teacher-mode .chart-box svg,
+    body.teacher-mode .sim-canvas-wrap svg {
+      min-height: 360px;
+    }
+
+    body.teacher-mode .projector-badge {
+      display: inline-flex;
+    }
+
+    .projector-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--earth-500);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+    }
+
+    /* App Container */
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+      transition: max-width 0.3s ease;
+    }
+
+    /* Glass Header */
+    .top-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      padding: 12px 18px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar-row1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--emerald-600), var(--sage-600));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--emerald-900);
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--slate-600);
+      font-weight: 500;
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Mastery Tracker */
+    .mastery-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--emerald-50);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .mastery-bar-wrap {
+      width: 84px;
+      height: 8px;
+      background: #d1fae5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mastery-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald-500), var(--sage-600));
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .mastery-text {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--emerald-900);
+      white-space: nowrap;
+    }
+
+    .mastery-rank {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--emerald-700);
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(5, 150, 105, 0.2);
+    }
+
+    /* Teacher Toggle Button */
+    .teacher-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(180, 83, 9, 0.28);
+      background: var(--earth-50);
+      color: var(--earth-800);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .teacher-toggle:hover {
+      background: var(--earth-100);
+      transform: translateY(-1px);
+    }
+
+    .teacher-toggle.active {
+      background: linear-gradient(135deg, var(--earth-600), var(--earth-500));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(217, 119, 6, 0.3);
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      background: rgba(241, 245, 249, 0.7);
+      color: var(--slate-600);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .nav-btn:hover {
+      background: var(--emerald-50);
+      color: var(--emerald-800);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--emerald-700), var(--emerald-600));
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.28);
+    }
+
+    .nav-badge {
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      font-weight: 800;
+    }
+
+    .nav-btn:not(.active) .nav-badge {
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--slate-600);
+    }
+
+    /* Section Panels */
+    .tab-panel {
+      display: none;
+      animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Glass Card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+    }
+
+    .section-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--emerald-900);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-desc {
+      font-size: 0.92rem;
+      color: var(--slate-600);
+      margin-top: 4px;
+    }
+
+    .pill-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .tag-plus { background: var(--emerald-100); color: var(--emerald-800); }
+    .tag-minus { background: var(--rose-100); color: var(--rose-600); }
+    .tag-zero { background: #e2e8f0; color: var(--slate-600); }
+    .tag-gold { background: var(--earth-100); color: var(--earth-800); border: 1px solid rgba(217, 119, 6, 0.3); }
+
+    /* ================= MODULE 1A: CONCEPT CARDS ================= */
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
+    .concept-card {
+      background: var(--glass-strong);
+      border: 1.5px solid rgba(16, 185, 129, 0.2);
+      border-radius: var(--radius-xl);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .concept-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 32px -12px rgba(6, 78, 59, 0.18);
+      border-color: var(--emerald-500);
+    }
+
+    .concept-card.expanded {
+      grid-column: 1 / -1;
+      border-color: var(--emerald-600);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16), var(--shadow-soft);
+    }
+
+    .concept-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .concept-title-zh {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--emerald-900);
+    }
+
+    .concept-title-en {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--emerald-600);
+      letter-spacing: 0.02em;
+    }
+
+    .sign-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      border: 1px solid var(--slate-200);
+      flex-shrink: 0;
+    }
+
+    .sign-p { color: var(--emerald-600); }
+    .sign-m { color: var(--rose-600); }
+    .sign-z { color: var(--slate-500); }
+
+    .svg-stage {
+      background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 100%);
+      border-radius: var(--radius-lg);
+      border: 1px solid rgba(16, 185, 129, 0.15);
+      height: 150px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .concept-summary {
+      font-size: 0.92rem;
+      color: var(--slate-600);
+    }
+
+    .expand-btn {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(5, 150, 105, 0.28);
+      background: var(--emerald-50);
+      color: var(--emerald-800);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .expand-btn:hover {
+      background: var(--emerald-600);
+      color: #fff;
+    }
+
+    .concept-details {
+      display: none;
+      border-top: 1px dashed rgba(16, 185, 129, 0.3);
+      padding-top: 16px;
+      margin-top: 4px;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    .concept-card.expanded .concept-details {
+      display: block;
+    }
+
+    .example-pills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .example-box {
+      background: #f8fafc;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      font-size: 0.88rem;
+    }
+
+    .example-box strong {
+      color: var(--emerald-800);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Interactive Predator-Prey Chart */
+    .lab-panel {
+      background: #ffffff;
+      border: 1px solid rgba(5, 150, 105, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-top: 14px;
+    }
+
+    .stage-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .stage-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--slate-200);
+      background: #f8fafc;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .stage-btn.active, .stage-btn:hover {
+      background: var(--emerald-600);
+      color: #fff;
+      border-color: var(--emerald-600);
+    }
+
+    .chart-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .stage-explain-box {
+      background: linear-gradient(135deg, #ecfdf5, #fffbeb);
+      border-left: 4px solid var(--emerald-600);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    /* Toggle group */
+    .seg-toggle {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--emerald-800);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    /* ================= MODULE 1B: MATCHING ARENA ================= */
+    .arena-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-chips {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-chip {
+      background: #fff;
+      border: 1px solid var(--glass-border);
+      padding: 8px 14px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+    }
+
+    .combo-pop {
+      color: var(--earth-600);
+      transition: transform 0.2s ease;
+    }
+
+    .arena-board {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 840px) {
+      .arena-board { grid-template-columns: 1fr; }
+    }
+
+    .scenario-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scenario-card {
+      background: #fff;
+      border: 2px solid rgba(16, 185, 129, 0.22);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      cursor: grab;
+      transition: var(--transition);
+      user-select: none;
+      position: relative;
+    }
+
+    .scenario-card:hover {
+      border-color: var(--emerald-500);
+      transform: translateX(3px);
+    }
+
+    .scenario-card.selected {
+      border-color: var(--earth-500);
+      background: var(--earth-50);
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.18);
+    }
+
+    .scenario-card.matched {
+      opacity: 0.45;
+      pointer-events: none;
+      background: var(--emerald-50);
+      border-color: var(--emerald-400);
+    }
+
+    .scenario-card.shake {
+      animation: shakeX 0.4s ease;
+      border-color: var(--rose-600);
+      background: var(--rose-100);
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .drop-zones {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .drop-zone {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px dashed rgba(100, 116, 139, 0.35);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+      transform: scale(1.01);
+    }
+
+    .drop-zone.pulse-ok {
+      animation: glowGreen 0.65s ease;
+    }
+
+    @keyframes glowGreen {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); }
+      100% { box-shadow: 0 0 0 18px rgba(16, 185, 129, 0); }
+    }
+
+    .feedback-banner {
+      margin-top: 14px;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      font-size: 0.92rem;
+      display: none;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    .feedback-banner.show { display: block; }
+    .feedback-banner.ok {
+      background: var(--emerald-50);
+      border: 1.5px solid var(--emerald-500);
+      color: var(--emerald-900);
+    }
+    .feedback-banner.err {
+      background: #fff1f2;
+      border: 1.5px solid var(--rose-600);
+      color: #881337;
+    }
+
+    /* ================= MODULE 2: SUCCESSION SIMULATOR ================= */
+    .sim-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .sim-canvas-wrap {
+      background: #ffffff;
+      border: 1.5px solid rgba(5, 150, 105, 0.25);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+      box-shadow: var(--shadow-card);
+    }
+
+    .sim-timeline-bar {
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      margin-top: 14px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    input[type="range"].eco-slider {
+      flex: 1;
+      min-width: 200px;
+      accent-color: var(--emerald-600);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .metrics-hud {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .metric-card {
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      position: relative;
+    }
+
+    .metric-card.trap-highlight {
+      border-color: rgba(217, 119, 6, 0.45);
+      background: linear-gradient(135deg, #ffffff, #fffbeb);
+    }
+
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-bottom: 8px;
+    }
+
+    .metric-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--emerald-900);
+      margin-bottom: 6px;
+    }
+
+    .metric-bar-bg {
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .metric-bar {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
+
+    .speed-compare-box {
+      margin-top: 14px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+    }
+
+    .compare-track {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+      position: relative;
+    }
+
+    /* ================= MODULE 3: DSE DRILLS ================= */
+    .drill-layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .drill-layout { grid-template-columns: 1fr; }
+    }
+
+    .drill-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (max-width: 860px) {
+      .drill-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 6px;
+      }
+    }
+
+    .drill-q-btn {
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-strong);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--slate-700);
+      white-space: nowrap;
+    }
+
+    .drill-q-btn.active {
+      background: var(--emerald-700);
+      color: #fff;
+      border-color: var(--emerald-700);
+      box-shadow: 0 6px 14px rgba(4, 120, 87, 0.25);
+    }
+
+    .drill-q-btn.solved::after {
+      content: "✓";
+      font-weight: 900;
+      color: var(--emerald-500);
+      background: #fff;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+    }
+
+    .mc-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .mc-opt {
+      text-align: left;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1.5px solid var(--slate-200);
+      background: #fff;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--slate-800);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .mc-opt:hover {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+    }
+
+    .mc-opt.correct {
+      border-color: var(--emerald-600);
+      background: var(--emerald-100);
+      color: var(--emerald-900);
+    }
+
+    .mc-opt.wrong {
+      border-color: var(--rose-600);
+      background: var(--rose-100);
+      color: #881337;
+    }
+
+    .gold-keyword-box {
+      margin-top: 14px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      color: #78350f;
+    }
+
+    .gold-chip {
+      display: inline-block;
+      background: #fde68a;
+      border: 1px solid #d97706;
+      color: #78350f;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      margin: 3px 4px 3px 0;
+    }
+
+    .builder-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(5, 150, 105, 0.25);
+      background: #fff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      margin: 4px;
+    }
+
+    .builder-chip.picked {
+      background: var(--emerald-600);
+      color: #fff;
+      border-color: var(--emerald-600);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--emerald-600), var(--emerald-700));
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(5, 150, 105, 0.28);
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--emerald-800);
+      border: 1.5px solid rgba(5, 150, 105, 0.35);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: var(--transition);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover {
+      background: var(--emerald-50);
+    }
+
+    /* Confetti Layer */
+    #leaf-confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+      overflow: hidden;
+    }
+
+    .leaf-particle {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      animation: leafFall 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes leafFall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.5); }
+    }
+
+    /* Mobile Bottom Bar */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      .nav-tabs { display: none; }
+      .top-bar { padding: 10px 14px; }
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 80;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid var(--glass-border);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -8px 24px rgba(6, 78, 59, 0.1);
+      }
+      .m-nav-btn {
+        border: none;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 6px 4px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--slate-500);
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .m-nav-btn.active {
+        color: var(--emerald-700);
+        background: var(--emerald-50);
+      }
+    }
+
+    /* SVG micro-animations */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes glideOwl {
+      0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+      50% { transform: translate(18px, 6px) rotate(3deg); }
+    }
+    @keyframes scurryMouse {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(12px); }
+    }
+    @keyframes swayPlant {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    @keyframes pulseSoft {
+      0%, 100% { opacity: 0.65; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .anim-float { animation: floatSlow 3.4s ease-in-out infinite; }
+    .anim-owl { animation: glideOwl 3s ease-in-out infinite; transform-origin: center; }
+    .anim-mouse { animation: scurryMouse 2.4s ease-in-out infinite; }
+    .anim-sway { animation: swayPlant 3.5s ease-in-out infinite; transform-origin: bottom center; }
+    .anim-pulse { animation: pulseSoft 2.4s ease-in-out infinite; transform-origin: center; }
+  </style>
+</head>
+<body>
+  <div id="leaf-confetti-layer"></div>
+
+  <div class="app-shell">
+    <!-- Top Sticky Bar -->
+    <header class="top-bar">
+      <div class="top-bar-row1">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              Eco-Lab Pro
+              <span class="pill-tag tag-plus" style="font-size:0.72rem;">HKDSE 生物 第19章</span>
+              <span class="projector-badge">課堂投影模式 ON</span>
+            </div>
+            <div class="brand-sub">生態系 Ecosystems｜羣落內生物相互關係 &amp; 生態演替</div>
+          </div>
+        </div>
+
+        <div class="top-controls">
+          <div class="mastery-pill" title="完成圖鑑、配對戰、演替模擬及 DSE 試題以提升掌握度">
+            <div>
+              <div class="mastery-text">DSE 掌握度：<span id="mastery-pct">0%</span>（<span id="total-score">0</span> 分）</div>
+              <div class="mastery-bar-wrap"><div class="mastery-bar-fill" id="mastery-bar"></div></div>
+            </div>
+            <span class="mastery-rank" id="mastery-rank">生態見習生</span>
+          </div>
+
+          <button id="teacher-mode-btn" class="teacher-toggle" onclick="toggleTeacherMode()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span id="teacher-btn-label">課堂投影 / 老師模式</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop 4-Section Nav -->
+      <nav class="nav-tabs" aria-label="主要學習專區">
+        <button class="nav-btn active" data-tab="tab-cards" onclick="switchTab('tab-cards')">
+          <span>1. 生物關係圖鑑</span>
+          <span class="nav-badge" id="badge-cards">0/5</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-match" onclick="switchTab('tab-match')">
+          <span>2. 極速生態配對戰</span>
+          <span class="nav-badge" id="badge-match">挑戰</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-succession" onclick="switchTab('tab-succession')">
+          <span>3. 生態演替時光機</span>
+          <span class="nav-badge" id="badge-succ">模擬</span>
+        </button>
+        <button class="nav-btn" data-tab="tab-drills" onclick="switchTab('tab-drills')">
+          <span>4. DSE 實戰試煉場</span>
+          <span class="nav-badge" id="badge-drills">0/8</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ==================== TAB 1: CONCEPT CARDS ==================== -->
+    <section id="tab-cards" class="tab-panel active">
+      <div class="section-hero">
+        <div>
+          <h1 class="section-title">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            羣落內生物嘅相互關係圖鑑 (Biotic Interactions)
+          </h1>
+          <p class="section-desc">點擊下面 5 張互動概念卡展開詳情、HKDSE 圖表實作同動畫模擬！每睇晒一張即可獲得掌握度加分。</p>
+        </div>
+        <div class="pill-tag tag-gold">EDB 標準譯名｜<span class="sign-p">+ 得益</span>／<span class="sign-m">− 受損</span>／<span class="sign-z">0 不受影響</span></div>
+      </div>
+
+      <div id="concept-cards-container" class="concept-grid"></div>
+    </section>
+
+    <!-- ==================== TAB 2: MATCHING ARENA ==================== -->
+    <section id="tab-match" class="tab-panel">
+      <div class="section-hero">
+        <div>
+          <h1 class="section-title">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            極速生態配對戰 (Biotic Matching Arena)
+          </h1>
+          <p class="section-desc">將左邊真實／HKDSE 常見情境**拖放**（或**先點擊情境再點擊右邊關係框**）配對到正確嘅相互關係同 <code style="background:#ecfdf5;padding:1px 6px;border-radius:6px;">+ / − / 0</code> 組合！</p>
+        </div>
+        <div class="seg-toggle">
+          <button class="seg-btn active" id="mode-timed-btn" onclick="initMatchingGame('timed')">⏱️ 60秒極速挑戰</button>
+          <button class="seg-btn" id="mode-practice-btn" onclick="initMatchingGame('practice')">🌱 練習模式（無限時）</button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="arena-topbar">
+          <div class="stat-chips">
+            <div class="stat-chip">⏱️ 剩餘時間：<span id="arena-timer">60s</span></div>
+            <div class="stat-chip">🎯 本局得分：<span id="arena-score">0</span></div>
+            <div class="stat-chip combo-pop">🔥 連擊 Combo：<span id="arena-combo">x1</span></div>
+            <div class="stat-chip">✅ 已配對：<span id="arena-progress">0/6</span></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-outline" onclick="initMatchingGame(arenaState.mode)">🔄 換一批題目重新開始</button>
+          </div>
+        </div>
+
+        <div class="arena-board">
+          <div>
+            <div style="font-size:0.84rem;font-weight:800;color:var(--emerald-900);margin-bottom:8px;">📋 生物互動情境卡（點擊選取或直接拖拉）：</div>
+            <div id="arena-scenarios" class="scenario-list"></div>
+          </div>
+          <div>
+            <div style="font-size:0.84rem;font-weight:800;color:var(--emerald-900);margin-bottom:8px;">🎯 相互關係與影響符號（放置區）：</div>
+            <div id="arena-targets" class="drop-zones"></div>
+          </div>
+        </div>
+
+        <div id="arena-feedback" class="feedback-banner"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SUCCESSION SIMULATOR ==================== -->
+    <section id="tab-succession" class="tab-panel">
+      <div class="section-hero">
+        <div>
+          <h1 class="section-title">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            生態演替時光機 (Ecological Succession Simulator)
+          </h1>
+          <p class="section-desc">切換原生演替同次生演替，拖動時間軸或者播放快轉動畫，實時觀察土壤、生物量同地面光強度嘅變化！</p>
+        </div>
+        <div class="seg-toggle">
+          <button class="seg-btn active" id="succ-btn-primary" onclick="setSuccessionMode('primary')">🪨 Mode A：原生演替 (0→115+年)</button>
+          <button class="seg-btn" id="succ-btn-secondary" onclick="setSuccessionMode('secondary')">🔥 Mode B：次生演替 (0→70+年)</button>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="sim-controls">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <span class="pill-tag tag-plus" id="succ-stage-pill">階段 I：先鋒羣落</span>
+            <strong id="succ-year-label" style="font-size:1.15rem;color:var(--emerald-900);">第 0 年</strong>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button class="btn-primary" id="succ-play-btn" onclick="toggleSuccessionPlay()">▶ 播放時光機</button>
+            <button class="btn-outline" id="succ-speed-btn" onclick="cycleSuccessionSpeed()">⚡ 速度：1x</button>
+            <button class="btn-outline" onclick="resetSuccession()">↺ 重設起點</button>
+          </div>
+        </div>
+
+        <!-- Cross-Section Animated SVG Canvas -->
+        <div class="sim-canvas-wrap">
+          <svg id="succession-svg" viewBox="0 0 960 360" preserveAspectRatio="xMidYMid meet" style="width:100%;height:auto;display:block;"></svg>
+        </div>
+
+        <!-- Timeline Slider -->
+        <div class="sim-timeline-bar">
+          <div class="slider-row">
+            <span style="font-weight:800;font-size:0.86rem;color:var(--emerald-900);">時間軸拉桿：</span>
+            <input type="range" id="succ-slider" class="eco-slider" min="0" max="125" step="0.5" value="0" oninput="onSuccessionSlider(this.value)" />
+            <span id="succ-slider-max" style="font-weight:700;font-size:0.84rem;color:var(--slate-600);">125 年</span>
+          </div>
+          <div id="succ-stage-explain" class="stage-explain-box" style="margin-top:12px;"></div>
+        </div>
+
+        <!-- 4 Live Ecological Metrics HUD -->
+        <div class="metrics-hud">
+          <div class="metric-card">
+            <div class="metric-head"><span>1. 土壤厚度與腐殖質含量</span><span class="pill-tag tag-plus">↑ 上升</span></div>
+            <div class="metric-val" id="hud-soil-val">0 cm（無土壤）</div>
+            <div class="metric-bar-bg"><div class="metric-bar" id="hud-soil-bar" style="width:0%;background:linear-gradient(90deg,#92400e,#b45309);"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-head"><span>2. 物種多樣性（豐度 + 相對豐度）</span><span class="pill-tag tag-plus">↑ 上升</span></div>
+            <div class="metric-val" id="hud-div-val">極低</div>
+            <div class="metric-bar-bg"><div class="metric-bar" id="hud-div-bar" style="width:4%;background:linear-gradient(90deg,#059669,#10b981);"></div></div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-head"><span>3. 總生物量 (Total Biomass)</span><span class="pill-tag tag-plus">↑ 上升</span></div>
+            <div class="metric-val" id="hud-bio-val">極低</div>
+            <div class="metric-bar-bg"><div class="metric-bar" id="hud-bio-bar" style="width:3%;background:linear-gradient(90deg,#4d7c0f,#84cc16);"></div></div>
+          </div>
+          <div class="metric-card trap-highlight">
+            <div class="metric-head"><span>4. 到達地面嘅光強度</span><span class="pill-tag tag-gold">↓ 下降（DSE 必考陷阱！）</span></div>
+            <div class="metric-val" id="hud-light-val">100%（無遮擋）</div>
+            <div class="metric-bar-bg"><div class="metric-bar" id="hud-light-bar" style="width:100%;background:linear-gradient(90deg,#f59e0b,#fbbf24);"></div></div>
+          </div>
+        </div>
+
+        <!-- Speed Comparison Bar -->
+        <div class="speed-compare-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:0.92rem;color:var(--emerald-900);">⚡ DSE 必考對比：點解次生演替快過原生演替咁多？</strong>
+            <span style="font-size:0.8rem;color:var(--earth-800);font-weight:700;" id="compare-summary">泥土已存在 ＋ 內含殘留種子、根部及營養繁殖部分</span>
+          </div>
+          <div style="margin-top:10px;display:grid;gap:10px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;">
+                <span>🪨 原生演替進度（需時 115+ 年達至頂級羣落）</span>
+                <span id="cmp-primary-pct">0%</span>
+              </div>
+              <div class="compare-track"><div id="cmp-primary-bar" style="height:100%;width:0%;background:#64748b;transition:width 0.2s;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:700;color:var(--emerald-800);">
+                <span>🔥 次生演替進度（約 70+ 年已達致頂級羣落）</span>
+                <span id="cmp-secondary-pct">0%</span>
+              </div>
+              <div class="compare-track"><div id="cmp-secondary-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#059669,#10b981);transition:width 0.2s;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: DSE DRILLS ==================== -->
+    <section id="tab-drills" class="tab-panel">
+      <div class="section-hero">
+        <div>
+          <h1 class="section-title">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            DSE 實戰試煉場 (Paper 1A &amp; 1B Drills)
+          </h1>
+          <p class="section-desc">精選 8 條貼近 HKDSE 考評局風格嘅題目，包含曲線圖分析、錯與對辨析、同 4 分結構題關鍵字組裝訓練！</p>
+        </div>
+        <div class="pill-tag tag-gold">💡 金色字眼 = DSE 高頻得分關鍵字</div>
+      </div>
+
+      <div class="drill-layout">
+        <div class="drill-nav" id="drill-nav-list"></div>
+        <div class="glass-card" id="drill-stage"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="手機版導覽列">
+    <button class="m-nav-btn active" data-tab="tab-cards" onclick="switchTab('tab-cards')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>關係圖鑑</span>
+    </button>
+    <button class="m-nav-btn" data-tab="tab-match" onclick="switchTab('tab-match')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>配對戰</span>
+    </button>
+    <button class="m-nav-btn" data-tab="tab-succession" onclick="switchTab('tab-succession')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>演替時光機</span>
+    </button>
+    <button class="m-nav-btn" data-tab="tab-drills" onclick="switchTab('tab-drills')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>DSE 試煉</span>
+    </button>
+  </nav>
+
+  <script>
+    // ==================== GLOBAL APP STATE ====================
+    const appState = {
+      activeTab: 'tab-cards',
+      teacherMode: false,
+      visitedCards: new Set(),
+      visitedSuccModes: new Set(['primary']),
+      arenaBestScore: 0,
+      solvedDrills: new Set(),
+      revealedDrills: new Set(), // For Teacher Mode answer hiding
+      predatorStage: 1,
+      compType: 'intra',
+      barnacleScenario: 3,
+      mutualTab: 'crab'
+    };
+
+    function updateMasteryHUD() {
+      // Total 100 pts possible:
+      // Cards: 5 * 4 = 20 pts
+      // Arena: up to 25 pts
+      // Succession modes: 2 * 7.5 = 15 pts
+      // Drills: 8 * 5 = 40 pts
+      const cardPts = appState.visitedCards.size * 4;
+      const arenaPts = Math.min(25, Math.round(appState.arenaBestScore / 4));
+      const succPts = appState.visitedSuccModes.size >= 2 ? 15 : 8;
+      const drillPts = appState.solvedDrills.size * 5;
+      const total = Math.min(100, cardPts + arenaPts + succPts + drillPts);
+
+      document.getElementById('mastery-pct').textContent = total + '%';
+      document.getElementById('total-score').textContent = (cardPts + appState.arenaBestScore + succPts + drillPts * 2);
+      document.getElementById('mastery-bar').style.width = total + '%';
+
+      let rank = '生態見習生';
+      if (total >= 85) rank = '頂級羣落大師';
+      else if (total >= 60) rank = 'DSE 生物達人';
+      else if (total >= 30) rank = '生態研究員';
+      document.getElementById('mastery-rank').textContent = rank;
+
+      document.getElementById('badge-cards').textContent = `${appState.visitedCards.size}/5`;
+      document.getElementById('badge-drills').textContent = `${appState.solvedDrills.size}/8`;
+    }
+
+    function switchTab(tabId) {
+      appState.activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+
+      document.querySelectorAll('.nav-btn, .m-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+      if (tabId === 'tab-match' && arenaState.mode === 'timed' && !arenaState.ended && !arenaState.timerHandle) {
+        startArenaTimer();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleTeacherMode() {
+      appState.teacherMode = !appState.teacherMode;
+      document.body.classList.toggle('teacher-mode', appState.teacherMode);
+      const btn = document.getElementById('teacher-mode-btn');
+      btn.classList.toggle('active', appState.teacherMode);
+      document.getElementById('teacher-btn-label').textContent = appState.teacherMode
+        ? '投影模式開啟中（答案已預設隱藏）'
+        : '課堂投影 / 老師模式';
+      renderCurrentDrill();
+    }
+
+    function spawnLeafConfetti(x = window.innerWidth / 2, y = window.innerHeight / 3) {
+      const layer = document.getElementById('leaf-confetti-layer');
+      const colors = ['#10b981', '#059669', '#84cc16', '#f59e0b', '#34d399'];
+      for (let i = 0; i < 16; i++) {
+        const el = document.createElement('div');
+        el.className = 'leaf-particle';
+        const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.4;
+        const dist = 60 + Math.random() * 140;
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        el.style.setProperty('--dy', (Math.sin(angle) * dist - 40) + 'px');
+        el.style.setProperty('--rot', (Math.random() * 540 - 270) + 'deg');
+        const col = colors[i % colors.length];
+        el.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18"><path fill="${col}" d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66l.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/></svg>`;
+        layer.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+    }
+
+    // ==================== MODULE 1A: 5 CONCEPT CARDS ====================
+    const conceptCardsData = [
+      {
+        id: 'predation',
+        titleZh: '1. 捕食',
+        titleEn: 'Predation',
+        signs: '<span class="sign-p">+</span> / <span class="sign-m">−</span>',
+        summary: '一種生物（捕食者 Predator）捕獵並殺死另一種生物（獵物 Prey）作為食物。捕食者得益（+），獵物受損（−）。',
+        svg: () => `
+          <svg viewBox="0 0 320 140" width="100%" height="140">
+            <rect width="320" height="140" fill="url(#nightSky)"/>
+            <defs>
+              <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e3a2f"/>
+              </linearGradient>
+            </defs>
+            <circle cx="275" cy="30" r="14" fill="#fef08a" opacity="0.9"/>
+            <path d="M0 118 Q80 105 160 116 T320 112 L320 140 L0 140 Z" fill="#14532d"/>
+            <!-- Owl gliding -->
+            <g class="anim-owl">
+              <ellipse cx="105" cy="52" rx="26" ry="15" fill="#d97706"/>
+              <path d="M78 46 Q52 28 38 40 Q62 56 85 55 Z" fill="#b45309"/>
+              <path d="M115 44 Q142 22 156 36 Q134 52 116 52 Z" fill="#b45309"/>
+              <circle cx="122" cy="46" r="11" fill="#fef3c7"/>
+              <circle cx="125" cy="45" r="3" fill="#0f172a"/>
+              <polygon points="132,46 138,49 131,51" fill="#f59e0b"/>
+              <text x="96" y="25" fill="#4ade80" font-size="11" font-weight="800">捕食者 (+)</text>
+            </g>
+            <!-- Field Mouse -->
+            <g class="anim-mouse">
+              <ellipse cx="225" cy="112" rx="16" ry="9" fill="#94a3b8"/>
+              <circle cx="212" cy="107" r="6" fill="#cbd5e1"/>
+              <circle cx="208" cy="108" r="1.8" fill="#0f172a"/>
+              <path d="M241 112 Q260 106 266 116" stroke="#94a3b8" stroke-width="2.5" fill="none"/>
+              <text x="200" y="96" fill="#fb7185" font-size="11" font-weight="800">獵物 (−)</text>
+            </g>
+          </svg>
+        `,
+        renderDetails: () => `
+          <p style="font-size:0.93rem;"><strong>HKDSE 核心概念：</strong>例子包括<strong>貓頭鷹捕食鼠</strong>（圖19.26）。獵物與捕食者嘅種羣大小呈相似嘅<strong>週期性變化（Cyclic fluctuation）</strong>，而捕食者嘅種羣變化會<strong>滯後（lag behind）</strong>於獵物。</p>
+          <div class="lab-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <strong style="color:var(--emerald-900);">📈 互動圖表：獵物與捕食者種羣大小週期性變化（點擊 5 個 DSE 關鍵階段）</strong>
+              <span class="pill-tag tag-gold">DSE 高頻考點：點解捕食者滯後？</span>
+            </div>
+            <div class="stage-btn-row" id="predator-stage-btns">
+              <button class="stage-btn active" onmouseenter="setPredatorStage(1)" onclick="setPredatorStage(1)">❶ 獵物上升</button>
+              <button class="stage-btn" onmouseenter="setPredatorStage(2)" onclick="setPredatorStage(2)">❷ 捕食者上升（滯後）</button>
+              <button class="stage-btn" onmouseenter="setPredatorStage(3)" onclick="setPredatorStage(3)">❸ 獵物下降</button>
+              <button class="stage-btn" onmouseenter="setPredatorStage(4)" onclick="setPredatorStage(4)">❹ 捕食者下降</button>
+              <button class="stage-btn" onmouseenter="setPredatorStage(5)" onclick="setPredatorStage(5)">❺ 獵物回升</button>
+            </div>
+            <div class="chart-box" id="predator-chart-box"></div>
+            <div class="stage-explain-box" id="predator-explain"></div>
+          </div>
+        `
+      },
+      {
+        id: 'competition',
+        titleZh: '2. 競爭',
+        titleEn: 'Competition',
+        signs: '<span class="sign-m">−</span> / <span class="sign-m">−</span>',
+        summary: '生物爭奪相同而有限嘅資源（食物、生活空間、遮蔽處、陽光、配偶）。處於競爭中嘅所有生物都受損（−）。',
+        svg: () => `
+          <svg viewBox="0 0 320 140" width="100%" height="140">
+            <rect width="320" height="140" fill="#f0fdf4"/>
+            <circle cx="160" cy="24" r="18" fill="#fbbf24" class="anim-pulse"/>
+            <line x1="160" y1="45" x2="115" y2="95" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+            <line x1="160" y1="45" x2="205" y2="95" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M0 120 L320 120 L320 140 L0 140 Z" fill="#a8a29e"/>
+            <!-- Taller competitor -->
+            <g class="anim-sway">
+              <rect x="135" y="55" width="7" height="65" fill="#15803d"/>
+              <ellipse cx="138" cy="52" rx="34" ry="16" fill="#22c55e" opacity="0.9"/>
+              <text x="115" y="34" fill="#166534" font-size="10" font-weight="800">較強競爭者（遮擋陽光）</text>
+            </g>
+            <!-- Shaded smaller plant -->
+            <g>
+              <rect x="182" y="90" width="5" height="30" fill="#65a30d"/>
+              <ellipse cx="184" cy="88" rx="16" ry="9" fill="#84cc16" opacity="0.85"/>
+              <text x="198" y="88" fill="#be123c" font-size="10" font-weight="800">受遮蔭 (−)</text>
+            </g>
+            <text x="12" y="24" fill="#be123c" font-size="11" font-weight="800">爭奪有限資源 (− / −)</text>
+          </svg>
+        `,
+        renderDetails: () => `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div class="seg-toggle">
+              <button class="seg-btn active" id="comp-btn-intra" onclick="setCompType('intra')">種內競爭 Intraspecific</button>
+              <button class="seg-btn" id="comp-btn-inter" onclick="setCompType('inter')">種間競爭 Interspecific</button>
+            </div>
+            <span class="pill-tag tag-gold">DSE 必背：點解種內競爭更激烈？</span>
+          </div>
+          <div id="comp-type-explain" class="stage-explain-box" style="margin-bottom:14px;"></div>
+
+          <div class="lab-panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <strong style="color:var(--emerald-900);">🪨 經典 DSE 實驗：岩岸藤壺 A 與 B 嘅垂直分佈（成帶 Zonation）</strong>
+              <div class="stage-btn-row" style="margin:0;">
+                <button class="stage-btn" id="barn-btn-1" onclick="setBarnacleScenario(1)">情況 I：只有藤壺 A</button>
+                <button class="stage-btn" id="barn-btn-2" onclick="setBarnacleScenario(2)">情況 II：只有藤壺 B</button>
+                <button class="stage-btn active" id="barn-btn-3" onclick="setBarnacleScenario(3)">情況 III：A 與 B 共存</button>
+              </div>
+            </div>
+            <div class="chart-box" id="barnacle-svg-box"></div>
+            <div id="barnacle-explain" class="stage-explain-box"></div>
+          </div>
+        `
+      },
+      {
+        id: 'commensalism',
+        titleZh: '3. 偏利共棲',
+        titleEn: 'Commensalism',
+        signs: '<span class="sign-p">+</span> / <span class="sign-z">0</span>',
+        summary: '兩個物種共同生活，其中一個物種得益（+），另一個物種不受影響（0）（既冇得益亦無受損）。',
+        svg: () => `
+          <svg viewBox="0 0 320 140" width="100%" height="140">
+            <rect width="320" height="140" fill="#e0f2fe"/>
+            <path d="M0 30 Q80 20 160 30 T320 30 L320 140 L0 140 Z" fill="#0284c7" opacity="0.22"/>
+            <!-- Whale -->
+            <g class="anim-float">
+              <path d="M60 85 Q125 45 215 68 Q255 76 280 58 Q268 82 282 102 Q248 92 215 96 Q135 112 60 85 Z" fill="#334155"/>
+              <circle cx="95" cy="80" r="3" fill="#fff"/>
+              <!-- Barnacles on whale -->
+              <polygon points="118,62 123,54 128,62" fill="#f8fafc" stroke="#64748b"/>
+              <polygon points="130,60 135,51 140,60" fill="#f8fafc" stroke="#64748b"/>
+              <polygon points="142,59 147,51 152,59" fill="#f8fafc" stroke="#64748b"/>
+              <text x="108" y="42" fill="#059669" font-size="11" font-weight="800">藤壺 (+)</text>
+              <text x="155" y="92" fill="#e2e8f0" font-size="11" font-weight="800">鯨魚 (0)</text>
+            </g>
+          </svg>
+        `,
+        renderDetails: () => `
+          <p style="font-size:0.93rem;"><strong>HKDSE 核心要點：</strong>偏利共棲關係中，只有一方獲益，另一方完全不受影響。</p>
+          <div class="example-pills">
+            <div class="example-box">
+              <strong>🐋 藤壺附喺鯨魚或海龜殼上</strong>
+              藤壺隨鯨魚／海龜四處游動，被帶到不同地方搵食（+），鯨魚同海龜通常不受影響（0）。<br><span style="color:var(--earth-600);font-size:0.8rem;">⚠️ DSE 補充：若果附有過多藤壺阻礙游泳，就唔再係偏利共棲！</span>
+            </div>
+            <div class="example-box">
+              <strong>🐄 鷺停留喺牛或大象背上</strong>
+              牛／大象食草時會翻起草地上嘅昆蟲，鷺食呢啲昆蟲而得益（+），牛／大象沒有得益或受損（0）。
+            </div>
+            <div class="example-box">
+              <strong>🌿 樹幹上嘅附生植物</strong>
+              附生植物沿住樹幹向上生長，藉此吸收更多陽光（+）；只要不太重，樹木就不會受損（0）。
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'mutualism',
+        titleZh: '4. 互利共生',
+        titleEn: 'Mutualism',
+        signs: '<span class="sign-p">+</span> / <span class="sign-p">+</span>',
+        summary: '兩個物種共同生活，使雙方都得益（+ / +）。部分物種嘅互利共生關係甚至重要到唔可以脫離對方單獨生存（例如地衣）。',
+        svg: () => `
+          <svg viewBox="0 0 320 140" width="100%" height="140">
+            <rect width="320" height="140" fill="#ecfdf5"/>
+            <path d="M0 112 Q160 104 320 114 L320 140 L0 140 Z" fill="#d6d3d1"/>
+            <!-- Hermit Crab + Sea Anemone -->
+            <g class="anim-mouse">
+              <path d="M125 102 Q155 58 205 84 Q205 110 135 110 Z" fill="#b45309"/>
+              <path d="M150 72 Q170 90 155 108" stroke="#78350f" stroke-width="2" fill="none"/>
+              <circle cx="122" cy="105" r="8" fill="#ea580c"/>
+              <line x1="115" y1="108" x2="105" y2="116" stroke="#ea580c" stroke-width="3"/>
+              <line x1="120" y1="110" x2="112" y2="118" stroke="#ea580c" stroke-width="3"/>
+              <!-- Sea Anemone on shell -->
+              <rect x="158" y="54" width="18" height="22" rx="4" fill="#ec4899"/>
+              <g class="anim-sway">
+                <path d="M158 54 Q148 36 154 32" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <path d="M164 54 Q162 32 167 28" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <path d="M170 54 Q175 33 179 31" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+                <path d="M175 55 Q186 40 189 37" stroke="#f472b6" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+              </g>
+              <text x="195" y="45" fill="#be185d" font-size="11" font-weight="800">海葵 (+) 刺細胞保護</text>
+              <text x="72" y="92" fill="#9a3412" font-size="11" font-weight="800">寄居蟹 (+)</text>
+            </g>
+          </svg>
+        `,
+        renderDetails: () => `
+          <div class="example-pills">
+            <div class="example-box">
+              <strong>🦀 海葵與寄居蟹</strong>
+              海葵藉寄居蟹走動到達其他地方及取得剩餘食物（+）；寄居蟹受海葵觸手上嘅<strong>刺細胞</strong>保護（+）。<br><span style="font-size:0.8rem;color:var(--slate-500);">（同類例子：短鮣與鯊魚）</span>
+            </div>
+            <div class="example-box">
+              <strong>🌱 豆科植物根瘤內嘅固氮細菌</strong>
+              固氮細菌將土壤空氣中嘅氮氣轉化為<strong>銨化合物</strong>供豆科植物合成蛋白質（+）；豆科植物為細菌提供有機養分同保護（+）。<span style="color:var(--earth-600);font-size:0.8rem;">(DSE 2016 IA Q34)</span>
+            </div>
+            <div class="example-box">
+              <strong>🪨 地衣（Lichen）內嘅藻與真菌</strong>
+              藻進行<strong>光合作用</strong>製造有機食物供自己及真菌（+）；真菌菌絲有如海綿般<strong>保存水份並保護藻</strong>（+），兩者不能脫離對方單獨生存。
+            </div>
+          </div>
+        `
+      },
+      {
+        id: 'parasitism',
+        titleZh: '5. 寄生',
+        titleEn: 'Parasitism',
+        signs: '<span class="sign-p">+</span> / <span class="sign-m">−</span>',
+        summary: '一種生物（寄生物 Parasite）依賴另一種生物（寄主 Host）生存（體內或體表），吸取養分而得益（+），令寄主受損（−）。',
+        svg: () => `
+          <svg viewBox="0 0 320 140" width="100%" height="140">
+            <rect width="320" height="140" fill="#fefce8"/>
+            <!-- Host stem -->
+            <rect x="135" y="15" width="38" height="115" rx="8" fill="#86efac" stroke="#16a34a" stroke-width="2"/>
+            <rect x="148" y="15" width="12" height="115" fill="#4ade80" opacity="0.5"/>
+            <!-- Dodder (黃色無葉綠素菟絲子) wrapping & haustoria -->
+            <path d="M90 35 Q160 22 185 52 Q210 80 120 96 Q95 102 185 118" stroke="#eab308" stroke-width="7" fill="none" stroke-linecap="round"/>
+            <!-- Haustoria penetrating -->
+            <path d="M135 52 L154 54 L135 58 Z" fill="#ca8a04" class="anim-pulse"/>
+            <path d="M173 96 L154 95 L173 91 Z" fill="#ca8a04" class="anim-pulse"/>
+            <text x="18" y="34" fill="#a16207" font-size="11" font-weight="800">菟絲子 (+)</text>
+            <text x="16" y="49" fill="#64748b" font-size="9.5">無葉綠素・不需葉和根</text>
+            <text x="188" y="68" fill="#b45309" font-size="10.5" font-weight="800">← 吸收器 (Haustoria)</text>
+            <text x="188" y="106" fill="#15803d" font-size="11" font-weight="800">寄主植物 (−)</text>
+          </svg>
+        `,
+        renderDetails: () => `
+          <div class="example-pills">
+            <div class="example-box">
+              <strong>🪱 絛蟲（Tapeworm）與哺乳動物</strong>
+              居住喺貓、豬、牛或人類腸道內，直接吸收寄主已消化嘅食物獲取營養素（+），寄主因失去營養素而受損（−）。
+            </div>
+            <div class="example-box">
+              <strong>🐝 寄生蜂幼蟲與毛蟲</strong>
+              寄生蜂喺毛蟲身上或體內產卵，孵化後幼蟲以毛蟲身體組織為食物（+），最終令毛蟲死亡（−）。
+            </div>
+            <div class="example-box">
+              <strong>🌿 菟絲子（Dodder）與寄主植物</strong>
+              纏繞寄主植物嘅莖生長，用<strong>吸收器（Haustoria）</strong>伸入寄主植物維管組織吸取養分（+），因此不需長出葉、根或葉綠素；寄主失去養分及水份（−）。
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function renderConceptCards() {
+      const container = document.getElementById('concept-cards-container');
+      container.innerHTML = conceptCardsData.map(card => `
+        <article class="concept-card" id="card-${card.id}">
+          <div class="concept-head" onclick="toggleConceptCard('${card.id}')">
+            <div>
+              <div class="concept-title-zh">${card.titleZh}</div>
+              <div class="concept-title-en">${card.titleEn}</div>
+            </div>
+            <div class="sign-badge">${card.signs}</div>
+          </div>
+          <div class="svg-stage">${card.svg()}</div>
+          <p class="concept-summary">${card.summary}</p>
+          <button class="expand-btn" onclick="toggleConceptCard('${card.id}')">
+            <span id="btn-txt-${card.id}">展開互動圖解與 DSE 例子 ▾</span>
+          </button>
+          <div class="concept-details">${card.renderDetails()}</div>
+        </article>
+      `).join('');
+
+      renderPredatorChart();
+      setCompType(appState.compType);
+      setBarnacleScenario(appState.barnacleScenario);
+    }
+
+    function toggleConceptCard(id) {
+      const el = document.getElementById(`card-${id}`);
+      const isExpanded = el.classList.contains('expanded');
+      el.classList.toggle('expanded', !isExpanded);
+      document.getElementById(`btn-txt-${id}`).textContent = !isExpanded
+        ? '收起詳情 ▴'
+        : '展開互動圖解與 DSE 例子 ▾';
+
+      if (!isExpanded && !appState.visitedCards.has(id)) {
+        appState.visitedCards.add(id);
+        updateMasteryHUD();
+      }
+    }
+
+    // ---- Predator-Prey Interactive Chart (5 DSE Stages) ----
+    const predatorStages = {
+      1: {
+        title: '❶ 獵物數量上升',
+        desc: '環境有充足食物（例如草本植物）同較少捕食壓力，獵物（例如兔／鼠）能大量繁殖，種羣大小迅速上升。',
+        cx: 132, cy: 52, target: 'prey'
+      },
+      2: {
+        title: '❷ 捕食者數量上升（時間滯後 Lag behind）',
+        desc: '獵物數目增加為捕食者提供更豐富食物，捕食者存活率與繁殖率提高，種羣隨後上升。⚠️ 注意：捕食者波峰出現時間明顯「滯後」於獵物！',
+        cx: 174, cy: 112, target: 'pred'
+      },
+      3: {
+        title: '❸ 獵物數量下降',
+        desc: '大量捕食者捕食大量獵物，加上獵物之間種內競爭加劇，獵物死亡率大於出生率，數目急速下降。',
+        cx: 205, cy: 96, target: 'prey'
+      },
+      4: {
+        title: '❹ 捕食者數量下降',
+        desc: '由於獵物減少令食物供應不足，部分捕食者餓死或繁殖減少，捕食者數目亦隨之滯後下降。',
+        cx: 258, cy: 162, target: 'pred'
+      },
+      5: {
+        title: '❺ 獵物數量回升，週期重新開始',
+        desc: '捕食者數目跌至低位，捕食壓力大減，剩餘嘅獵物得以再次繁殖，種羣回升並開啟下一個週期！',
+        cx: 315, cy: 170, target: 'prey'
+      }
+    };
+
+    function setPredatorStage(stageNum) {
+      appState.predatorStage = stageNum;
+      document.querySelectorAll('#predator-stage-btns .stage-btn').forEach((b, idx) => {
+        b.classList.toggle('active', idx + 1 === stageNum);
+      });
+      renderPredatorChart();
+    }
+
+    function renderPredatorChart() {
+      const box = document.getElementById('predator-chart-box');
+      const exp = document.getElementById('predator-explain');
+      if (!box || !exp) return;
+
+      const s = predatorStages[appState.predatorStage];
+      // Dual cyclic waves: Prey peak is higher (~y=38) and earlier (x=150, 390); Predator peak is lower (~y=102) and lagged (x=192, 432)
+      const preyPath = "M 50 165 C 85 160, 115 38, 150 38 C 185 38, 215 170, 265 172 C 315 174, 355 38, 390 38 C 425 38, 460 165, 510 165";
+      const predPath = "M 50 185 C 110 185, 150 100, 192 100 C 232 100, 255 182, 310 184 C 365 186, 395 100, 432 100 C 470 100, 495 178, 520 182";
+
+      box.innerHTML = `
+        <svg viewBox="0 0 560 230">
+          <rect x="45" y="15" width="490" height="190" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+          <!-- Grid -->
+          <line x1="45" y1="60" x2="535" y2="60" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+          <line x1="45" y1="110" x2="535" y2="110" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+          <line x1="45" y1="160" x2="535" y2="160" stroke="#e2e8f0" stroke-dasharray="4 4"/>
+          <!-- Axes -->
+          <line x1="45" y1="205" x2="535" y2="205" stroke="#475569" stroke-width="2"/>
+          <line x1="45" y1="15" x2="45" y2="205" stroke="#475569" stroke-width="2"/>
+          <text x="20" y="115" fill="#334155" font-size="11" font-weight="700" transform="rotate(-90 20 115)">種羣大小</text>
+          <text x="275" y="223" fill="#334155" font-size="11" font-weight="700">時間</text>
+
+          <!-- Lag marker between peak 1 (x=150) and peak 2 (x=192) -->
+          <line x1="150" y1="38" x2="150" y2="205" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>
+          <line x1="192" y1="100" x2="192" y2="205" stroke="#e11d48" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.55"/>
+          <path d="M150 28 L192 28" stroke="#d97706" stroke-width="2" marker-end="url(#arrowAmber)"/>
+          <text x="142" y="23" fill="#b45309" font-size="10" font-weight="800">時間滯後 Lag behind</text>
+          <defs>
+            <marker id="arrowAmber" markerWidth="6" markerHeight="6" refX="4" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#d97706"/>
+            </marker>
+          </defs>
+
+          <!-- Curves (active target highlighted) -->
+          <path d="${preyPath}" fill="none" stroke="#0284c7" stroke-width="${s.target === 'prey' ? 5 : 3}" opacity="${s.target === 'prey' ? 1 : 0.45}" stroke-linecap="round"/>
+          <path d="${predPath}" fill="none" stroke="#e11d48" stroke-width="${s.target === 'pred' ? 5 : 3}" opacity="${s.target === 'pred' ? 1 : 0.45}" stroke-linecap="round"/>
+
+          <!-- Legend -->
+          <rect x="405" y="22" width="122" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+          <line x1="416" y1="37" x2="440" y2="37" stroke="#0284c7" stroke-width="3"/>
+          <text x="446" y="41" fill="#0f172a" font-size="11" font-weight="700">獵物 (較高)</text>
+          <line x1="416" y1="54" x2="440" y2="54" stroke="#e11d48" stroke-width="3"/>
+          <text x="446" y="58" fill="#0f172a" font-size="11" font-weight="700">捕食者 (滯後)</text>
+
+          <!-- Interactive Hotspots 1-5 -->
+          ${Object.entries(predatorStages).map(([num, st]) => {
+            const active = Number(num) === appState.predatorStage;
+            return `
+              <g style="cursor:pointer;" onmouseenter="setPredatorStage(${num})" onclick="setPredatorStage(${num})">
+                ${active ? `<circle cx="${st.cx}" cy="${st.cy}" r="18" fill="#f59e0b" opacity="0.28" class="anim-pulse"/>` : ''}
+                <circle cx="${st.cx}" cy="${st.cy}" r="11" fill="${active ? '#d97706' : '#ffffff'}" stroke="${active ? '#78350f' : '#475569'}" stroke-width="2"/>
+                <text x="${st.cx}" y="${st.cy + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="${active ? '#ffffff' : '#0f172a'}">${num}</text>
+              </g>
+            `;
+          }).join('')}
+        </svg>
+      `;
+
+      exp.innerHTML = `<strong style="color:var(--emerald-900);">${s.title}：</strong>${s.desc}`;
+    }
+
+    // ---- Competition Toggle + Barnacle Zonation Simulator ----
+    function setCompType(type) {
+      appState.compType = type;
+      const bIntra = document.getElementById('comp-btn-intra');
+      const bInter = document.getElementById('comp-btn-inter');
+      const exp = document.getElementById('comp-type-explain');
+      if (!bIntra || !exp) return;
+
+      bIntra.classList.toggle('active', type === 'intra');
+      bInter.classList.toggle('active', type === 'inter');
+
+      if (type === 'intra') {
+        exp.innerHTML = `<strong>種內競爭（Intraspecific Competition）：</strong>指<strong>同一物種</strong>個體之間嘅競爭。<br>🔥 <strong>DSE 必考原因：</strong>種內競爭通常較種間競爭<strong>更激烈</strong>，因為同一物種嘅個體<strong>生態位（Niche）相同</strong>，所需要嘅資源亦<strong>完全相同</strong>。（註：同時亦是自然選擇一部分，有利物種把有利基因傳給下一代。）`;
+      } else {
+        exp.innerHTML = `<strong>種間競爭（Interspecific Competition）：</strong>指<strong>不同物種</strong>之間嘅競爭。當兩個物種嘅生態位有重疊（例如爭奪相同食物或棲息空間），較強嘅競爭者會佔據生境中較有利嘅位置，而較弱者會被排擠或數量減少。`;
+      }
+    }
+
+    function setBarnacleScenario(n) {
+      appState.barnacleScenario = n;
+      [1, 2, 3].forEach(i => {
+        const b = document.getElementById(`barn-btn-${i}`);
+        if (b) b.classList.toggle('active', i === n);
+      });
+
+      const box = document.getElementById('barnacle-svg-box');
+      const exp = document.getElementById('barnacle-explain');
+      if (!box || !exp) return;
+
+      // Barnacle A (Blue circles) & Barnacle B (Emerald polygons) positions along rocky shore slope
+      const shallowA = [[120,76],[145,92],[112,102],[162,106],[134,116]];
+      const deepA = [[220,145],[255,158],[285,172],[238,176],[315,184]];
+      const deepB = [[218,142],[246,154],[278,165],[228,174],[264,180],[302,178],[334,188]];
+
+      let drawA = [];
+      let drawB = [];
+      let textExp = '';
+
+      if (n === 1) {
+        drawA = [...shallowA, ...deepA];
+        textExp = '<strong>情況 I（只有藤壺 A）：</strong>沒有種間競爭時，藤壺 A 可以喺岩岸嘅<strong>淺水區域同深水區域</strong>生長；由於<strong>種內競爭</strong>，個體之間不會密密聚集生活。';
+      } else if (n === 2) {
+        drawB = deepB;
+        textExp = '<strong>情況 II（只有藤壺 B）：</strong>藤壺 B 主要適應並分佈喺<strong>深水區域</strong>生長（受自身耐乾旱及種內競爭限制）。';
+      } else {
+        drawA = shallowA;
+        drawB = deepB;
+        textExp = '<strong>情況 III（藤壺 A 與 B 共存 — 成帶分佈 Zonation）：</strong>兩者出現<strong>種間競爭</strong>！由於<strong>藤壺 B 係較強嘅競爭者</strong>，佔據咗較有利、食物同浸水時間充足嘅<strong>深水區域</strong>，令較弱嘅<strong>藤壺 A 被局限於淺水區域</strong>。';
+      }
+
+      box.innerHTML = `
+        <svg viewBox="0 0 480 215">
+          <!-- Sky & Sea -->
+          <rect width="480" height="215" fill="#f0f9ff"/>
+          <rect x="0" y="68" width="480" height="55" fill="#bae6fd" opacity="0.55"/>
+          <rect x="0" y="123" width="480" height="92" fill="#38bdf8" opacity="0.45"/>
+          <!-- Tide labels -->
+          <line x1="15" y1="68" x2="465" y2="68" stroke="#0284c7" stroke-dasharray="5 4"/>
+          <text x="382" y="62" fill="#0369a1" font-size="11" font-weight="800">高潮線（淺水區）</text>
+          <line x1="15" y1="125" x2="465" y2="125" stroke="#0369a1" stroke-dasharray="5 4"/>
+          <text x="382" y="142" fill="#0c4a6e" font-size="11" font-weight="800">低潮線（深水區）</text>
+
+          <!-- Rocky Slope -->
+          <path d="M 30 215 L 30 45 Q 95 48 135 82 Q 190 120 265 148 Q 345 178 440 202 L 440 215 Z" fill="#a8a29e" stroke="#78716c" stroke-width="2"/>
+          <path d="M 30 135 Q 110 132 180 155 Q 260 182 370 215 L 30 215 Z" fill="#78716c" opacity="0.4"/>
+
+          <!-- Barnacle A (Blue) -->
+          ${drawA.map(([x, y]) => `
+            <g transform="translate(${x},${y})">
+              <circle r="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <text y="3.5" text-anchor="middle" font-size="10" font-weight="900" fill="#0369a1">A</text>
+            </g>
+          `).join('')}
+
+          <!-- Barnacle B (Green) -->
+          ${drawB.map(([x, y]) => `
+            <g transform="translate(${x},${y})">
+              <polygon points="0,-10 10,8 -10,8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+              <text y="5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#14532d">B</text>
+            </g>
+          `).join('')}
+
+          <!-- Legend -->
+          <rect x="20" y="14" width="215" height="32" rx="8" fill="#ffffff" stroke="#cbd5e1"/>
+          <circle cx="38" cy="30" r="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+          <text x="50" y="34" font-size="11" font-weight="700" fill="#0f172a">藤壺 A (較弱)</text>
+          <polygon points="145,23 153,37 137,37" fill="#dcfce7" stroke="#15803d" stroke-width="1.8"/>
+          <text x="160" y="34" font-size="11" font-weight="700" fill="#0f172a">藤壺 B (較強)</text>
+        </svg>
+      `;
+      exp.innerHTML = textExp;
+    }
+
+    // ==================== MODULE 1B: MATCHING ARENA ====================
+    const matchingPool = [
+      {
+        id: 'm1',
+        text: '蟲草真菌孢子喺蛾幼蟲體內萌發，並由幼蟲頭部生長出來吸取養分。',
+        tag: 'DSE 2018 IA Q14',
+        answer: 'parasitism',
+        wrongHints: {
+          predation: '❌ 唔係捕食！捕食係捕食者直接殺死並吞食獵物；蟲草真菌喺幼蟲「體內」依賴寄主吸收養分，令寄主受損，屬於「寄生 (+ / −)」。',
+          competition: '❌ 唔係競爭！兩者並非爭奪相同外在資源，而係一方從另一方體內吸取養分。',
+          commensalism: '❌ 唔係偏利共棲！蛾幼蟲（寄主）會受損甚至死亡 (−)，唔係不受影響 (0)。',
+          mutualism: '❌ 唔係互利共生！蛾幼蟲並冇得益，反而受損死亡 (−)。'
+        }
+      },
+      {
+        id: 'm2',
+        text: '薇甘菊攀附喺鄰近植物上面迅速生長，令鄰近植物無法吸收足夠陽光。',
+        tag: '課本 p.25 經典題',
+        answer: 'competition',
+        wrongHints: {
+          parasitism: '❌ DSE 高頻陷阱！薇甘菊自己有葉綠素進行光合作用，並無伸入吸收器吸取鄰近植物體內養分；佢同鄰近植物係「爭奪陽光」，屬於「競爭 (− / −)」。',
+          commensalism: '❌ 唔係偏利共棲！鄰近植物因為被遮擋陽光而無法足夠光合作用，屬於受損 (−)，而且兩者爭奪陽光資源！',
+          mutualism: '❌ 鄰近植物無法吸收足夠陽光而受損 (−)，並非雙方得益。',
+          predation: '❌ 植物之間爭奪陽光、空間或礦物質，屬於「競爭 (− / −)」，唔係捕食。'
+        }
+      },
+      {
+        id: 'm3',
+        text: '福壽螺同本地螺 K 喺同一濕地生境生活，兩者均攝食濕地嘅植物幼芽。',
+        tag: 'DSE 2019 IB Q9',
+        answer: 'competition',
+        wrongHints: {
+          predation: '❌ 福壽螺同螺 K 係食同一種植物食物，兩者生態位重疊，並非一方捕食另一方，所以係「種間競爭 (− / −)」。',
+          mutualism: '❌ 兩者一齊飼養時螺 K 生長明顯受抑制，屬於資源爭奪嘅「競爭 (− / −)」。',
+          commensalism: '❌ 本地螺 K 生長速率大幅下降，明顯受損 (−)，並唔係不受影響 (0)。',
+          parasitism: '❌ 福壽螺無居住喺螺 K 體內或從螺 K 體內吸取養分，而係爭奪共同食物資源。'
+        }
+      },
+      {
+        id: 'm4',
+        text: '豆科植物根瘤內嘅固氮細菌，把氮轉化為銨化合物供植物使用，同時從植物取得有機養分。',
+        tag: 'DSE 2016 IA Q34',
+        answer: 'mutualism',
+        wrongHints: {
+          commensalism: '❌ 植物獲得含氮化合物合成蛋白質，細菌獲得有機物同庇護，雙方都得益 (+ / +)，係「互利共生」！',
+          parasitism: '❌ 細菌並無令植物受損，相反幫助豆科植物生長，所以係「互利共生 (+ / +)」。',
+          competition: '❌ 兩者互惠合作，並非爭奪同一資源。',
+          predation: '❌ 雙方共同生活並互相得益 (+ / +)，唔係捕食關係。'
+        }
+      },
+      {
+        id: 'm5',
+        text: '菟絲子纏繞薇甘菊嘅莖生長，並長出吸收器（haustoria）伸入其組織吸取營養素。',
+        tag: '課本 p.23, 25',
+        answer: 'parasitism',
+        wrongHints: {
+          competition: '❌ 留意區別！菟絲子唔係同薇甘菊爭陽光（佢無葉綠素），而係直接用吸收器從寄主體內吸取養分，所以係「寄生 (+ / −)」。',
+          mutualism: '❌ 薇甘菊失去營養素而受損 (−)，並非得益 (+)。',
+          commensalism: '❌ 寄主植物因被吸走養分而受損 (−)，唔係不受影響 (0)。',
+          predation: '❌ 寄生物長期依賴寄主維生並吸取養分，屬於「寄生 (+ / −)」。'
+        }
+      },
+      {
+        id: 'm6',
+        text: '某些鷺停留喺牛嘅背上，等候攝食牛吃草時翻起嘅草地昆蟲，而牛不受影響。',
+        tag: '課本 p.21',
+        answer: 'commensalism',
+        wrongHints: {
+          mutualism: '❌ 留意題目重點：鷺食到昆蟲 (+)，但牛沒有得益亦無受損 (0)，所以係「偏利共棲 (+ / 0)」。',
+          parasitism: '❌ 鷺並冇吸取牛體內養分或令牛受損 (−)。',
+          competition: '❌ 牛食草、鷺食昆蟲，所需食物資源不同，無競爭關係。',
+          predation: '❌ 題目問緊嘅係「鷺同牛」之間嘅關係（鷺同昆蟲先係捕食），所以係「偏利共棲 (+ / 0)」。'
+        }
+      },
+      {
+        id: 'm7',
+        text: '貓頭鷹喺夜間捕獵並殺死田鼠作為食物。',
+        tag: '課本 p.19',
+        answer: 'predation',
+        wrongHints: {
+          parasitism: '❌ 貓頭鷹直接殺死並吃掉田鼠，屬於「捕食 (+ / −)」，而唔係居住體內吸取養分嘅寄生。',
+          competition: '❌ 一方得益 (+)、一方被殺死受損 (−)，並非共同爭奪資源 (− / −)。',
+          mutualism: '❌ 獵物受損死亡 (−)，唔係雙方得益。',
+          commensalism: '❌ 獵物受損 (−)，並非不受影響 (0)。'
+        }
+      },
+      {
+        id: 'm8',
+        text: '海葵附喺寄居蟹甲殼上取得剩餘食物及移動機會，寄居蟹則受海葵刺細胞保護。',
+        tag: '課本 p.21',
+        answer: 'mutualism',
+        wrongHints: {
+          commensalism: '❌ 寄居蟹都有得益（受觸手刺細胞保護 +），唔止海葵單方面得益，所以係「互利共生 (+ / +)」。',
+          parasitism: '❌ 兩者皆得益 (+ / +)，無人受損。',
+          competition: '❌ 兩者互相合作互惠，並非競爭關係。',
+          predation: '❌ 海葵並無殺死或吃掉寄居蟹。'
+        }
+      },
+      {
+        id: 'm9',
+        text: '附生植物依附喺大樹樹幹向上生長以吸收更多陽光，只要不太重，樹木不會受損。',
+        tag: '課本 p.21',
+        answer: 'commensalism',
+        wrongHints: {
+          parasitism: '❌ 附生植物只係借樹幹作支撐基層向上生長，無吸收器伸入樹幹吸取養分，樹木不受影響 (0)，係「偏利共棲 (+ / 0)」。',
+          competition: '❌ 附生植物不太重亦無搶走大樹樹冠陽光，大樹不受影響 (0)。',
+          mutualism: '❌ 大樹並無因為附生植物而得益 (+)。',
+          predation: '❌ 雙方都是植物，並無捕食行為。'
+        }
+      }
+    ];
+
+    const interactionTargets = [
+      { id: 'predation', nameZh: '捕食', nameEn: 'Predation', signs: '<span class="sign-p">+</span> / <span class="sign-m">−</span>' },
+      { id: 'competition', nameZh: '競爭', nameEn: 'Competition', signs: '<span class="sign-m">−</span> / <span class="sign-m">−</span>' },
+      { id: 'commensalism', nameZh: '偏利共棲', nameEn: 'Commensalism', signs: '<span class="sign-p">+</span> / <span class="sign-z">0</span>' },
+      { id: 'mutualism', nameZh: '互利共生', nameEn: 'Mutualism', signs: '<span class="sign-p">+</span> / <span class="sign-p">+</span>' },
+      { id: 'parasitism', nameZh: '寄生', nameEn: 'Parasitism', signs: '<span class="sign-p">+</span> / <span class="sign-m">−</span>' }
+    ];
+
+    const arenaState = {
+      mode: 'timed',
+      items: [],
+      matchedIds: new Set(),
+      selectedId: null,
+      score: 0,
+      combo: 1,
+      timeLeft: 60,
+      timerHandle: null,
+      ended: false
+    };
+
+    function shuffleArr(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startArenaTimer() {
+      if (arenaState.timerHandle) clearInterval(arenaState.timerHandle);
+      arenaState.timerHandle = setInterval(() => {
+        if (appState.activeTab !== 'tab-match') return; // Pause timer when user is viewing other tabs
+        arenaState.timeLeft--;
+        updateArenaStats();
+        if (arenaState.timeLeft <= 0) {
+          clearInterval(arenaState.timerHandle);
+          arenaState.timerHandle = null;
+          arenaState.ended = true;
+          showArenaFeedback('err', `⏰ 時間到！你今局獲得 <strong>${arenaState.score} 分</strong>，完成了 ${arenaState.matchedIds.size}/6 題。可以再按「換一批題目重新開始」衝擊滿分！`);
+        }
+      }, 1000);
+    }
+
+    function initMatchingGame(mode = 'timed') {
+      if (arenaState.timerHandle) {
+        clearInterval(arenaState.timerHandle);
+        arenaState.timerHandle = null;
+      }
+      arenaState.mode = mode;
+      arenaState.items = shuffleArr(matchingPool).slice(0, 6);
+      arenaState.matchedIds = new Set();
+      arenaState.selectedId = null;
+      arenaState.score = 0;
+      arenaState.combo = 1;
+      arenaState.timeLeft = 60;
+      arenaState.ended = false;
+
+      document.getElementById('mode-timed-btn').classList.toggle('active', mode === 'timed');
+      document.getElementById('mode-practice-btn').classList.toggle('active', mode === 'practice');
+      document.getElementById('arena-feedback').className = 'feedback-banner';
+      document.getElementById('arena-feedback').innerHTML = '';
+
+      renderArena();
+
+      if (mode === 'timed' && appState.activeTab === 'tab-match') {
+        startArenaTimer();
+      }
+    }
+
+    function updateArenaStats() {
+      document.getElementById('arena-timer').textContent = arenaState.mode === 'timed' ? `${arenaState.timeLeft}s` : '無限時';
+      document.getElementById('arena-score').textContent = arenaState.score;
+      document.getElementById('arena-combo').textContent = `x${arenaState.combo}`;
+      document.getElementById('arena-progress').textContent = `${arenaState.matchedIds.size}/${arenaState.items.length}`;
+    }
+
+    function renderArena() {
+      updateArenaStats();
+      const scBox = document.getElementById('arena-scenarios');
+      scBox.innerHTML = arenaState.items.map(item => {
+        const isMatched = arenaState.matchedIds.has(item.id);
+        const isSel = arenaState.selectedId === item.id;
+        return `
+          <div class="scenario-card ${isMatched ? 'matched' : ''} ${isSel ? 'selected' : ''}"
+               id="sc-${item.id}"
+               draggable="${!isMatched}"
+               onclick="selectScenario('${item.id}')"
+               ondragstart="onDragScenario(event, '${item.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
+              <span class="pill-tag tag-gold" style="font-size:0.7rem;">${item.tag}</span>
+              ${isMatched ? '<span style="color:#059669;font-weight:800;font-size:0.78rem;">✓ 已配對</span>' : '<span style="color:#64748b;font-size:0.74rem;">點擊或拖拉 →</span>'}
+            </div>
+            <div style="font-weight:600;font-size:0.92rem;">${item.text}</div>
+          </div>
+        `;
+      }).join('');
+
+      const tgBox = document.getElementById('arena-targets');
+      tgBox.innerHTML = interactionTargets.map(t => `
+        <div class="drop-zone" id="dz-${t.id}"
+             onclick="attemptMatch('${t.id}', event)"
+             ondragover="event.preventDefault(); this.classList.add('drag-over');"
+             ondragleave="this.classList.remove('drag-over');"
+             ondrop="onDropTarget(event, '${t.id}')">
+          <div>
+            <div style="font-weight:800;font-size:1rem;color:var(--emerald-900);">${t.nameZh} <span style="font-size:0.82rem;color:var(--emerald-600);font-weight:700;">${t.nameEn}</span></div>
+            <div style="font-size:0.76rem;color:var(--slate-500);">點擊此處或放開情境卡配對</div>
+          </div>
+          <div class="sign-badge">${t.signs}</div>
+        </div>
+      `).join('');
+    }
+
+    function selectScenario(id) {
+      if (arenaState.ended || arenaState.matchedIds.has(id)) return;
+      arenaState.selectedId = (arenaState.selectedId === id) ? null : id;
+      renderArena();
+    }
+
+    function onDragScenario(ev, id) {
+      if (arenaState.ended || arenaState.matchedIds.has(id)) return;
+      arenaState.selectedId = id;
+      ev.dataTransfer.setData('text/plain', id);
+    }
+
+    function onDropTarget(ev, targetId) {
+      ev.preventDefault();
+      document.getElementById(`dz-${targetId}`).classList.remove('drag-over');
+      const draggedId = ev.dataTransfer.getData('text/plain');
+      if (draggedId) arenaState.selectedId = draggedId;
+      attemptMatch(targetId, ev);
+    }
+
+    function attemptMatch(targetId, ev) {
+      if (arenaState.ended) return;
+      if (!arenaState.selectedId) {
+        showArenaFeedback('err', '👆 請先喺左邊揀一張情境卡（或者直接拖過嚟）！');
+        return;
+      }
+
+      const item = arenaState.items.find(i => i.id === arenaState.selectedId);
+      if (!item || arenaState.matchedIds.has(item.id)) return;
+
+      if (item.answer === targetId) {
+        // Correct!
+        const pts = 15 * arenaState.combo;
+        arenaState.score += pts;
+        arenaState.combo++;
+        arenaState.matchedIds.add(item.id);
+        arenaState.selectedId = null;
+
+        if (arenaState.score > appState.arenaBestScore) {
+          appState.arenaBestScore = arenaState.score;
+          updateMasteryHUD();
+        }
+
+        renderArena();
+        const dz = document.getElementById(`dz-${targetId}`);
+        if (dz) dz.classList.add('pulse-ok');
+
+        const rect = dz ? dz.getBoundingClientRect() : null;
+        spawnLeafConfetti(rect ? rect.left + rect.width / 2 : undefined, rect ? rect.top + 20 : undefined);
+
+        if (arenaState.matchedIds.size === arenaState.items.length) {
+          if (arenaState.timerHandle) clearInterval(arenaState.timerHandle);
+          arenaState.ended = true;
+          const timeBonus = arenaState.mode === 'timed' ? arenaState.timeLeft : 0;
+          arenaState.score += timeBonus;
+          if (arenaState.score > appState.arenaBestScore) {
+            appState.arenaBestScore = arenaState.score;
+            updateMasteryHUD();
+          }
+          updateArenaStats();
+          showArenaFeedback('ok', `🎉 完美清關！全部配對正確！${timeBonus > 0 ? `剩餘時間獎賞 +${timeBonus} 分，` : ''}最終得分 <strong>${arenaState.score} 分</strong>！`);
+        } else {
+          showArenaFeedback('ok', `✅ 答啱咗！+${pts} 分（連擊 Combo x${arenaState.combo - 1}）！繼續保持！`);
+        }
+      } else {
+        // Wrong -> Reset combo + DSE marking rubric hint!
+        arenaState.combo = 1;
+        updateArenaStats();
+        const cardEl = document.getElementById(`sc-${item.id}`);
+        if (cardEl) {
+          cardEl.classList.remove('shake');
+          void cardEl.offsetWidth;
+          cardEl.classList.add('shake');
+        }
+        const hint = item.wrongHints[targetId] || '❌ 配對唔正確！再諗清楚雙方係得益(+)、受損(−)定不受影響(0)。';
+        showArenaFeedback('err', `<strong>DSE 評分準則提示：</strong>${hint}`);
+      }
+    }
+
+    function showArenaFeedback(type, html) {
+      const fb = document.getElementById('arena-feedback');
+      fb.className = `feedback-banner show ${type}`;
+      fb.innerHTML = html;
+    }
+
+    // ==================== MODULE 2: SUCCESSION SIMULATOR ====================
+    const succState = {
+      mode: 'primary', // 'primary' | 'secondary'
+      year: 0,
+      maxYear: 125,
+      playing: false,
+      speed: 1,
+      rafId: null,
+      lastTime: 0
+    };
+
+    function setSuccessionMode(mode) {
+      succState.mode = mode;
+      succState.maxYear = mode === 'primary' ? 125 : 80;
+      succState.year = 0;
+      stopSuccessionPlay();
+
+      appState.visitedSuccModes.add(mode);
+      updateMasteryHUD();
+
+      document.getElementById('succ-btn-primary').classList.toggle('active', mode === 'primary');
+      document.getElementById('succ-btn-secondary').classList.toggle('active', mode === 'secondary');
+
+      const slider = document.getElementById('succ-slider');
+      slider.max = succState.maxYear;
+      slider.value = 0;
+      document.getElementById('succ-slider-max').textContent = `${succState.maxYear} 年`;
+
+      renderSuccessionFrame();
+    }
+
+    function onSuccessionSlider(val) {
+      succState.year = parseFloat(val);
+      renderSuccessionFrame();
+    }
+
+    function resetSuccession() {
+      stopSuccessionPlay();
+      succState.year = 0;
+      document.getElementById('succ-slider').value = 0;
+      renderSuccessionFrame();
+    }
+
+    function cycleSuccessionSpeed() {
+      const speeds = [1, 2, 4];
+      const idx = speeds.indexOf(succState.speed);
+      succState.speed = speeds[(idx + 1) % speeds.length];
+      document.getElementById('succ-speed-btn').textContent = `⚡ 速度：${succState.speed}x`;
+    }
+
+    function stopSuccessionPlay() {
+      succState.playing = false;
+      if (succState.rafId) cancelAnimationFrame(succState.rafId);
+      succState.rafId = null;
+      const btn = document.getElementById('succ-play-btn');
+      if (btn) btn.textContent = '▶ 播放時光機';
+    }
+
+    function toggleSuccessionPlay() {
+      if (succState.playing) {
+        stopSuccessionPlay();
+        return;
+      }
+      if (succState.year >= succState.maxYear) {
+        succState.year = 0;
+      }
+      succState.playing = true;
+      succState.lastTime = performance.now();
+      document.getElementById('succ-play-btn').textContent = '⏸ 暫停動畫';
+
+      function step(now) {
+        if (!succState.playing) return;
+        const dt = (now - succState.lastTime) / 1000;
+        succState.lastTime = now;
+        const yrsPerSec = (succState.mode === 'primary' ? 10 : 7) * succState.speed;
+        succState.year = Math.min(succState.maxYear, succState.year + dt * yrsPerSec);
+        document.getElementById('succ-slider').value = succState.year;
+        renderSuccessionFrame();
+
+        if (succState.year >= succState.maxYear) {
+          stopSuccessionPlay();
+          return;
+        }
+        succState.rafId = requestAnimationFrame(step);
+      }
+      succState.rafId = requestAnimationFrame(step);
+    }
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    function renderSuccessionFrame() {
+      const y = succState.year;
+      const isPrim = succState.mode === 'primary';
+
+      // Progress 0..1 across major stages
+      let soilCm = 0;
+      let humusRatio = 0;
+      let diversityPct = 5;
+      let biomassPct = 4;
+      let groundLightPct = 100;
+      let stagePill = '';
+      let explainHtml = '';
+
+      // Plant visibility factors (0..1)
+      let lichenF = 0, fernGrassF = 0, shrubF = 0, treeF = 0, faunaF = 0, fireF = 0;
+
+      if (isPrim) {
+        // Primary: 0-15 Lichen, 15-35 Moss/Fern/Grass, 35-80 Shrubs, 80-115+ Trees
+        if (y < 2) {
+          stagePill = '起點：光禿岩石';
+          explainHtml = '<strong>起點（0 年）：</strong>冰川後退或火山熔岩冷卻後形成嘅<strong>光禿岩石</strong>——完全<strong>沒有土壤同植被覆蓋</strong>。風化作用（Weathering）開始令岩石表面碎裂成微細石粒。';
+        } else if (y < 15) {
+          stagePill = '階段 I：先鋒羣落（地衣）';
+          explainHtml = '<strong>0–15 年（先鋒羣落 Pioneer Community）：</strong>地衣（Lichen）孢子由風帶到岩石表面，能抵受惡劣乾燥條件率先定居。地衣分泌物質加速<strong>岩石風化</strong>，死後屍體分解成有機物，與石粒混合形成薄薄原始土壤。';
+        } else if (y < 35) {
+          stagePill = '階段 II：蘚、蕨與草';
+          explainHtml = '<strong>15–35 年（草本優勢階段）：</strong>薄土壤足以讓<strong>蘚、蕨同草</strong>生長並逐漸成為<strong>優勢種（Dominant species）</strong>，為草食性動物（如昆蟲、兔）提供食物同棲息處。';
+        } else if (y < 80) {
+          stagePill = '階段 III：灌木與腐殖質累積';
+          explainHtml = '<strong>35–80 年（灌木階段）：</strong>枯枝落葉同動物廢物經分解者分解形成<strong>腐殖質（Humus）</strong>，令土壤更厚、更肥沃且鎖水力提升！<strong>灌木</strong>長高並遮擋草本植物陽光，成為新優勢種。';
+        } else {
+          stagePill = '階段 IV：頂級羣落（林地喬木）';
+          explainHtml = '<strong>80–115+ 年（頂級羣落 Climax Community）：</strong>深厚肥沃土壤支持高大<strong>喬木</strong>成為<strong>優勢種</strong>。物種多樣性與總生物量達至最高，輸入能量 ≈ 消耗能量，但到達地面嘅光強度降至最低！';
+        }
+
+        lichenF = y < 15 ? clamp01(y / 6) : clamp01(1 - (y - 18) / 28);
+        fernGrassF = clamp01((y - 11) / 10) * (y < 55 ? 1 : 0.45 + 0.55 * clamp01(1 - (y - 55) / 50));
+        shrubF = clamp01((y - 33) / 18) * (y < 95 ? 1 : 0.65);
+        treeF = clamp01((y - 75) / 30);
+        faunaF = clamp01((y - 20) / 30);
+
+        soilCm = Math.round(clamp01(y / 115) * 46);
+        humusRatio = clamp01((y - 12) / 95);
+        diversityPct = Math.round(4 + 92 * clamp01(y / 112));
+        biomassPct = Math.round(3 + 95 * Math.pow(clamp01(y / 115), 1.15));
+        groundLightPct = Math.round(100 - 82 * clamp01((y - 12) / 98));
+      } else {
+        // Secondary: 0-2 Grass/Fern, 2-20 Shrubs/Small trees, 20-70+ Climax Trees
+        fireF = clamp01(1 - y / 3.5);
+        if (y < 1.5) {
+          stagePill = '起點：山火後土地（已有土壤！）';
+          explainHtml = '<strong>起點（0 年 — 山火干擾後）：</strong>原本有植被覆蓋嘅土地經山火燒毀，表面焦黑，但<strong>土壤已經存在</strong>！泥土入面殘留<strong>種子、植物根部同營養繁殖部分（Vegetative propagating organs）</strong>。';
+        } else if (y < 10) {
+          stagePill = '階段 I：先鋒羣落（草與蕨）';
+          explainHtml = '<strong>0–10 年（草與蕨直接做先鋒羣落）：</strong>因為土壤已存在，唔需要地衣重新風化岩石！土中殘留嘅<strong>種子、根部及營養繁殖部分</strong>迅速發芽，<strong>草和蕨</strong>成為先鋒羣落。';
+        } else if (y < 30) {
+          stagePill = '階段 II：灌木與小矮樹';
+          explainHtml = '<strong>10–30 年（灌木和小矮樹）：</strong>植物進一步增加泥土腐殖質並抓緊土壤。灌木與小矮樹快速長高並遮擋部分草本植物，成為優勢種。';
+        } else {
+          stagePill = '階段 III：頂級羣落（約 70 年完成）';
+          explainHtml = '<strong>30–70+ 年（高速達致頂級羣落）：</strong>喬木迅速重建林地樹冠層，約 70 年左右已恢復至穩定<strong>頂級羣落</strong>，速度比原生演替快得多！';
+        }
+
+        fernGrassF = clamp01((y + 0.5) / 2.5) * (y < 28 ? 1 : 0.48);
+        shrubF = clamp01((y - 5) / 14) * (y < 52 ? 1 : 0.65);
+        treeF = clamp01((y - 22) / 32);
+        faunaF = clamp01((y - 3) / 18);
+
+        soilCm = Math.round(22 + 26 * clamp01(y / 65));
+        humusRatio = 0.45 + 0.55 * clamp01(y / 60);
+        diversityPct = Math.round(22 + 76 * clamp01(y / 68));
+        biomassPct = Math.round(12 + 86 * Math.pow(clamp01(y / 70), 0.95));
+        groundLightPct = Math.round(100 - 82 * clamp01(y / 66));
+      }
+
+      // Update labels & HUD
+      document.getElementById('succ-year-label').textContent = `第 ${Math.round(y)} 年`;
+      document.getElementById('succ-stage-pill').textContent = stagePill;
+      document.getElementById('succ-stage-explain').innerHTML = explainHtml;
+
+      document.getElementById('hud-soil-val').textContent = isPrim && y < 3
+        ? '0 cm（光禿岩石，無土壤）'
+        : `${soilCm} cm（腐殖質含量：${Math.round(humusRatio * 100)}%）`;
+      document.getElementById('hud-soil-bar').style.width = `${Math.round((soilCm / 48) * 100)}%`;
+
+      document.getElementById('hud-div-val').textContent = diversityPct < 20 ? '極低' : diversityPct < 55 ? '中等（逐漸增加）' : diversityPct < 85 ? '高' : '最高（頂級羣落）';
+      document.getElementById('hud-div-bar').style.width = `${diversityPct}%`;
+
+      document.getElementById('hud-bio-val').textContent = biomassPct < 15 ? '極低' : biomassPct < 55 ? '持續累積中' : biomassPct < 85 ? '高' : '最大（頂級羣落）';
+      document.getElementById('hud-bio-bar').style.width = `${biomassPct}%`;
+
+      document.getElementById('hud-light-val').textContent = `${groundLightPct}%${groundLightPct < 35 ? '（樹冠遮蔭！）' : ''}`;
+      document.getElementById('hud-light-bar').style.width = `${groundLightPct}%`;
+
+      // Speed comparison bar (at current year y, show relative % completion for primary vs secondary)
+      const primPct = Math.round(clamp01(y / 115) * 100);
+      const secPct = Math.round(clamp01(y / 70) * 100);
+      document.getElementById('cmp-primary-pct').textContent = `${primPct}%（需 115+ 年）`;
+      document.getElementById('cmp-primary-bar').style.width = `${primPct}%`;
+      document.getElementById('cmp-secondary-pct').textContent = `${secPct}%（只需 ~70 年）`;
+      document.getElementById('cmp-secondary-bar').style.width = `${secPct}%`;
+
+      // Render Cross-Section SVG
+      const svg = document.getElementById('succession-svg');
+      const soilPx = Math.round((soilCm / 48) * 58); // max 58px soil thickness above bedrock
+      const groundY = 258 - soilPx; // surface moves up slightly as soil thickens
+      const skyDarkness = (100 - groundLightPct) / 100; // shade near ground
+
+      // Sun rays opacity near ground
+      const rayOpacity = (0.15 + 0.65 * (groundLightPct / 100)).toFixed(2);
+
+      // Lichen patches on bare rock (primary only)
+      const lichensSvg = isPrim && lichenF > 0.02 ? `
+        <g opacity="${lichenF.toFixed(2)}">
+          <ellipse cx="140" cy="${groundY + 4}" rx="28" ry="6" fill="#a3e635" opacity="0.85"/>
+          <ellipse cx="265" cy="${groundY + 6}" rx="34" ry="7" fill="#bef264" opacity="0.85"/>
+          <ellipse cx="430" cy="${groundY + 4}" rx="30" ry="6" fill="#84cc16" opacity="0.8"/>
+          <ellipse cx="620" cy="${groundY + 5}" rx="36" ry="7" fill="#a3e635" opacity="0.85"/>
+          <ellipse cx="790" cy="${groundY + 4}" rx="26" ry="5" fill="#bef264" opacity="0.85"/>
+        </g>
+      ` : '';
+
+      // Ferns & Grass
+      const grassXs = [90, 150, 210, 290, 355, 420, 500, 580, 660, 740, 825, 890];
+      const grassSvg = fernGrassF > 0.02 ? `
+        <g opacity="${fernGrassF.toFixed(2)}">
+          ${grassXs.map((gx, i) => {
+            const h = (18 + (i % 3) * 7) * Math.min(1, fernGrassF * 1.2);
+            return `
+              <path d="M${gx} ${groundY} Q${gx - 7} ${groundY - h} ${gx - 12} ${groundY - h - 4}" stroke="#16a34a" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M${gx} ${groundY} Q${gx + 2} ${groundY - h * 1.15} ${gx + 4} ${groundY - h - 6}" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/>
+              <path d="M${gx} ${groundY} Q${gx + 9} ${groundY - h * 0.9} ${gx + 14} ${groundY - h}" stroke="#4d7c0f" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            `;
+          }).join('')}
+        </g>
+      ` : '';
+
+      // Shrubs
+      const shrubXs = [130, 310, 495, 675, 845];
+      const shrubsSvg = shrubF > 0.02 ? `
+        <g opacity="${shrubF.toFixed(2)}">
+          ${shrubXs.map((sx, idx) => {
+            const sc = 0.4 + 0.6 * shrubF;
+            const sy = groundY;
+            return `
+              <g transform="translate(${sx}, ${sy}) scale(${sc})">
+                <path d="M0 0 L0 -34 M0 -14 L-16 -28 M0 -18 L18 -30" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="-18" cy="-34" r="20" fill="#15803d"/>
+                <circle cx="18" cy="-34" r="21" fill="#166534"/>
+                <circle cx="0" cy="-48" r="24" fill="#22c55e"/>
+              </g>
+            `;
+          }).join('')}
+        </g>
+      ` : '';
+
+      // Canopy Trees (Dominant Climax)
+      const treeXs = [195, 405, 605, 785];
+      const treesSvg = treeF > 0.02 ? `
+        <g opacity="${treeF.toFixed(2)}">
+          ${treeXs.map((tx, idx) => {
+            const sc = 0.35 + 0.65 * treeF;
+            const h = 155 + (idx % 2) * 18;
+            return `
+              <g transform="translate(${tx}, ${groundY}) scale(${sc})">
+                <!-- Deep roots gripping soil -->
+                <path d="M-4 0 Q-18 18 -32 24 M4 0 Q18 16 34 22 M0 0 L0 22" stroke="#78350f" stroke-width="3.5" fill="none" opacity="0.65"/>
+                <!-- Trunk -->
+                <rect x="-10" y="${-h + 45}" width="20" height="${h - 45}" rx="4" fill="#78350f"/>
+                <path d="M0 ${-h + 75} L-36 ${-h + 42} M0 ${-h + 68} L36 ${-h + 40}" stroke="#78350f" stroke-width="6" stroke-linecap="round"/>
+                <!-- Canopy -->
+                <circle cx="-38" cy="${-h + 36}" r="38" fill="#14532d"/>
+                <circle cx="38" cy="${-h + 36}" r="38" fill="#166534"/>
+                <circle cx="0" cy="${-h + 12}" r="48" fill="#15803d"/>
+                <circle cx="-14" cy="${-h + 2}" r="32" fill="#22c55e" opacity="0.45"/>
+              </g>
+            `;
+          }).join('')}
+        </g>
+      ` : '';
+
+      // Secondary succession: Buried seeds, roots & vegetative propagating organs glowing in pre-existing soil!
+      const buriedOrgansSvg = !isPrim ? `
+        <g opacity="${(0.95 - 0.35 * treeF).toFixed(2)}">
+          <!-- Glowing underground bulbs/rhizomes/seeds -->
+          ${[120, 260, 440, 620, 790].map(bx => `
+            <g transform="translate(${bx}, ${groundY + 26})">
+              <ellipse cx="0" cy="0" rx="11" ry="6" fill="#fef08a" stroke="#f59e0b" stroke-width="1.8"/>
+              <path d="M-6 5 Q-10 14 -14 18 M0 6 L0 20 M6 5 Q10 14 14 18" stroke="#fde047" stroke-width="1.6" fill="none"/>
+            </g>
+          `).join('')}
+          ${[190, 350, 535, 710, 865].map(sx => `
+            <circle cx="${sx}" cy="${groundY + 16}" r="4.5" fill="#fde047" stroke="#d97706" stroke-width="1.5"/>
+          `).join('')}
+          <rect x="20" y="${groundY + 34}" width="320" height="24" rx="6" fill="rgba(120, 53, 15, 0.85)" stroke="#fbbf24"/>
+          <text x="30" y="${groundY + 50}" fill="#fef08a" font-size="11.5" font-weight="800">🌱 泥土已有殘留種子、根部及營養繁殖部分</text>
+        </g>
+      ` : '';
+
+      // Fire / ash overlay at year 0-3 of secondary succession
+      const fireOverlaySvg = !isPrim && fireF > 0.05 ? `
+        <g opacity="${fireF.toFixed(2)}">
+          ${[170, 380, 590, 810].map(fx => `
+            <path d="M${fx} ${groundY} Q${fx - 14} ${groundY - 35} ${fx} ${groundY - 58} Q${fx + 14} ${groundY - 35} ${fx} ${groundY} Z" fill="#f97316"/>
+            <path d="M${fx} ${groundY} Q${fx - 7} ${groundY - 22} ${fx} ${groundY - 36} Q${fx + 7} ${groundY - 22} ${fx} ${groundY} Z" fill="#fde047"/>
+          `).join('')}
+          <text x="480" y="75" text-anchor="middle" fill="#b45309" font-size="15" font-weight="900">🔥 山火干擾剛發生：地上植被被毀，但土壤依然保留！</text>
+        </g>
+      ` : '';
+
+      // Fauna (Butterfly / Rabbit / Bird)
+      const faunaSvg = faunaF > 0.1 ? `
+        <g opacity="${faunaF.toFixed(2)}">
+          <g class="anim-mouse" transform="translate(540, ${groundY - 12})">
+            <ellipse cx="0" cy="0" rx="13" ry="8" fill="#f8fafc" stroke="#94a3b8"/>
+            <ellipse cx="-6" cy="-11" rx="3" ry="8" fill="#f8fafc" stroke="#94a3b8"/>
+            <circle cx="-10" cy="-2" r="1.5" fill="#0f172a"/>
+          </g>
+          ${treeF > 0.35 ? `
+            <g class="anim-owl" transform="translate(300, 95)">
+              <path d="M-12 0 Q-6 -8 0 0 Q6 -8 12 0" stroke="#064e3b" stroke-width="2.5" fill="none"/>
+            </g>
+            <g class="anim-owl" transform="translate(680, 75)">
+              <path d="M-10 0 Q-5 -7 0 0 Q5 -7 10 0" stroke="#064e3b" stroke-width="2.5" fill="none"/>
+            </g>
+          ` : ''}
+        </g>
+      ` : '';
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#bae6fd"/>
+            <stop offset="100%" stop-color="#f0fdf4"/>
+          </linearGradient>
+          <linearGradient id="humusGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="${humusRatio > 0.35 ? '#451a03' : '#78350f'}"/>
+            <stop offset="100%" stop-color="#92400e"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Sky -->
+        <rect width="960" height="360" fill="url(#skyGrad)"/>
+
+        <!-- Sun & Rays -->
+        <circle cx="870" cy="54" r="30" fill="#fbbf24" class="anim-pulse"/>
+        <g opacity="${rayOpacity}">
+          <polygon points="840,70 150,${groundY} 260,${groundY}" fill="#fde047" opacity="0.24"/>
+          <polygon points="855,78 440,${groundY} 570,${groundY}" fill="#fde047" opacity="0.24"/>
+          <polygon points="870,84 710,${groundY} 830,${groundY}" fill="#fde047" opacity="0.24"/>
+        </g>
+
+        <!-- Distant hills -->
+        <path d="M0 245 Q180 185 380 225 T760 210 T960 235 L960 270 L0 270 Z" fill="#bbf7d0" opacity="0.55"/>
+
+        <!-- Ground shade overlay as canopy grows -->
+        <rect x="0" y="${groundY - 55}" width="960" height="55" fill="#064e3b" opacity="${(skyDarkness * 0.25).toFixed(2)}"/>
+
+        <!-- Trees, Shrubs, Grass, Lichen -->
+        ${treesSvg}
+        ${shrubsSvg}
+        ${grassSvg}
+        ${lichensSvg}
+        ${faunaSvg}
+        ${fireOverlaySvg}
+
+        <!-- Soil + Humus Layer (Cross-section) -->
+        ${soilPx > 0 ? `
+          <rect x="0" y="${groundY}" width="960" height="${soilPx}" fill="url(#humusGrad)"/>
+          <rect x="0" y="${groundY}" width="960" height="${Math.min(14, Math.round(soilPx * humusRatio * 0.45))}" fill="#291205" opacity="0.72"/>
+        ` : ''}
+
+        <!-- Bedrock (光禿岩石層) -->
+        <rect x="0" y="258" width="960" height="102" fill="#78716c"/>
+        <path d="M0 258 L960 258" stroke="#57534e" stroke-width="3"/>
+        <path d="M70 285 L160 275 L230 298 M340 278 L450 292 L540 274 M680 288 L790 276 L880 295" stroke="#57534e" stroke-width="2" fill="none"/>
+
+        ${buriedOrgansSvg}
+
+        <!-- Layer Labels -->
+        <rect x="16" y="16" width="230" height="52" rx="10" fill="rgba(255,255,255,0.88)" stroke="rgba(5,150,105,0.3)"/>
+        <text x="28" y="37" fill="#064e3b" font-size="12.5" font-weight="800">${isPrim ? '🪨 原生演替（無起始土壤）' : '🔥 次生演替（已有土壤）'}</text>
+        <text x="28" y="55" fill="#475569" font-size="11.5" font-weight="700">到達地面光強度：${groundLightPct}%</text>
+
+        <text x="944" y="344" text-anchor="end" fill="#e7e5e4" font-size="12" font-weight="700">基岩層（風化碎裂提供礦物質）</text>
+        ${soilPx >= 14 ? `<text x="944" y="${groundY + Math.min(20, soilPx - 4)}" text-anchor="end" fill="#fef3c7" font-size="11.5" font-weight="800">土壤層＋腐殖質 (${soilCm} cm)</text>` : ''}
+      `;
+    }
+
+    // ==================== MODULE 3: DSE EXAM DRILLS (8 QUESTIONS) ====================
+    const drillsData = [
+      {
+        id: 1,
+        type: 'mc',
+        paper: 'Paper 1A MC',
+        source: 'DSE 2014 IA Q31 風格',
+        title: 'Q1. 捕食者與獵物曲線圖解讀',
+        question: '下圖顯示同一生境內兩種展示「捕食者—獵物」關係嘅生物 P 同 Q 嘅種羣數目變化。以下哪項陳述正確分辨邊隻係捕食者？',
+        svg: () => `
+          <svg viewBox="0 0 460 190" style="max-width:520px;width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid #e2e8f0;margin:10px 0;">
+            <line x1="45" y1="160" x2="435" y2="160" stroke="#475569" stroke-width="1.8"/>
+            <line x1="45" y1="20" x2="45" y2="160" stroke="#475569" stroke-width="1.8"/>
+            <text x="16" y="95" font-size="11" font-weight="700" fill="#334155" transform="rotate(-90 16 95)">種羣數目 (千)</text>
+            <text x="225" y="180" font-size="11" font-weight="700" fill="#334155">時間 (年)</text>
+            <!-- P (Prey): higher peaks -->
+            <path d="M55 135 Q90 30 125 138 Q165 148 205 26 Q245 138 285 145 Q325 38 365 135 Q395 142 420 65" fill="none" stroke="#0284c7" stroke-width="3"/>
+            <!-- Q (Predator): lower peaks, lagged -->
+            <path d="M55 150 Q105 90 145 145 Q195 152 230 85 Q268 148 310 150 Q348 92 385 145 Q410 150 425 110" fill="none" stroke="#e11d48" stroke-width="2.8" stroke-dasharray="6 4"/>
+            <rect x="330" y="16" width="95" height="40" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+            <line x1="340" y1="30" x2="365" y2="30" stroke="#0284c7" stroke-width="3"/><text x="372" y="34" font-size="11" font-weight="800" fill="#0f172a">P (實線)</text>
+            <line x1="340" y1="46" x2="365" y2="46" stroke="#e11d48" stroke-width="2.8" stroke-dasharray="5 3"/><text x="372" y="50" font-size="11" font-weight="800" fill="#0f172a">Q (虛線)</text>
+          </svg>
+        `,
+        options: [
+          'A. P 係捕食者，因為佢嘅數目較 Q 有較大幅度變化。',
+          'B. P 係捕食者，因為佢嘅波峰出現得較早。',
+          'C. Q 係捕食者，因為佢最高嘅數目較 P 的最高數目為低，且變化滯後於 P。',
+          'D. Q 係捕食者，因為佢嘅平均種羣數目高於 P。'
+        ],
+        correctIdx: 2,
+        explanation: '由於能量沿營養級傳遞會大量散失（約 90%），而且捕食者體積一般較大，同一生境所能養活嘅捕食者數目遠少於獵物，所以<strong>Q 嘅最高波峰較 P 為低</strong>；同時捕食者依賴獵物為食，數目變化會<strong>滯後於獵物</strong>！',
+        keywords: ['營養級能量散失', '捕食者最高數目較獵物低', '種羣變化滯後（lag behind）於獵物']
+      },
+      {
+        id: 2,
+        type: 'mc',
+        paper: 'Paper 1A MC',
+        source: 'DSE 2017 IA Q12 風格',
+        title: 'Q2. 原生演替 vs 次生演替曲線比較',
+        question: '下圖顯示某生態系喺兩類生態演替過程中，物種多樣性嘅預期變化（曲線 I 同 II）。以下哪個組合正確？',
+        svg: () => `
+          <svg viewBox="0 0 440 190" style="max-width:480px;width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid #e2e8f0;margin:10px 0;">
+            <line x1="50" y1="160" x2="410" y2="160" stroke="#475569" stroke-width="2"/>
+            <line x1="50" y1="20" x2="50" y2="160" stroke="#475569" stroke-width="2"/>
+            <text x="20" y="95" font-size="11" font-weight="700" fill="#334155" transform="rotate(-90 20 95)">物種多樣性</text>
+            <text x="215" y="180" font-size="11" font-weight="700" fill="#334155">時間</text>
+            <!-- Curve I (Secondary: starts > 0, rises fast, levels off) -->
+            <path d="M50 125 Q130 62 240 42 L390 40" fill="none" stroke="#059669" stroke-width="3.5"/>
+            <text x="225" y="34" font-size="13" font-weight="900" fill="#059669">曲線 I</text>
+            <!-- Curve II (Primary: starts near 0, slower rise) -->
+            <path d="M50 156 Q180 142 365 72" fill="none" stroke="#b45309" stroke-width="3" stroke-dasharray="6 4"/>
+            <text x="315" y="106" font-size="13" font-weight="900" fill="#b45309">曲線 II</text>
+          </svg>
+        `,
+        options: [
+          'A. I 係原生演替；因為 I 到達頂級羣落。',
+          'B. I 係次生演替；因為開始時 I 嘅生物多樣性較 II 高，且較快達致穩定。',
+          'C. II 係次生演替；因為 II 嘅生物多樣性上升緩慢。',
+          'D. II 係原生演替；因為原生演替唔會涉及先鋒羣落。'
+        ],
+        correctIdx: 1,
+        explanation: '次生演替發生於已有土壤、殘留種子、根部及地下動物嘅土地，所以<strong>起點嘅物種多樣性唔係零（高於原生演替）</strong>，而且發展速度比原生演替快得多，更快達致頂級羣落！',
+        keywords: ['次生演替起始生物多樣性較高', '土壤已存在', '發展成頂級羣落所需時間較短']
+      },
+      {
+        id: 3,
+        type: 'mc',
+        paper: 'Paper 1A MC',
+        source: 'DSE 2018 IA Q33 風格',
+        title: 'Q3. 原生演替與次生演替概念辨析',
+        question: '以下哪項關於原生演替（Primary succession）同次生演替（Secondary succession）嘅陳述是正確的？',
+        svg: () => '',
+        options: [
+          'A. 原生演替之後總是跟隨住次生演替。',
+          'B. 原生演替總是始於沒有土壤和植被覆蓋嘅不毛之地，次生演替則不是。',
+          'C. 次生演替最終總會達致頂級羣落，原生演替則不會。',
+          'D. 次生演替嘅先鋒羣落通常係地衣。'
+        ],
+        correctIdx: 1,
+        explanation: '原生演替必然始於沒有土壤及植被覆蓋嘅光禿岩石（不毛之地）；次生演替則發生於曾有植被覆蓋但受干擾（如山火、荒廢農田）而已有土壤嘅地方，先鋒羣落係草和蕨。兩種演替最終都會達致頂級羣落！',
+        keywords: ['沒有土壤和植被覆蓋的光禿岩石', '先鋒羣落：原生=地衣／次生=草和蕨']
+      },
+      {
+        id: 4,
+        type: 'mc',
+        paper: 'Paper 1A 錯與對',
+        source: '課本 p.24 錯與對陷阱',
+        title: 'Q4. 「同一生境所有生物都互相競爭」辨析',
+        question: '有同學話：「因為資源有限，所以同一生境入面嘅所有生物都會互相競爭資源。」呢句陳述啱唔啱？點解？',
+        svg: () => '',
+        options: [
+          'A. 正確；同一生境內嘅生物必然需要完全相同嘅空間同食物。',
+          'B. 正確；只要處於同一生態系，所有生物都要競爭陽光。',
+          'C. 錯誤；如果同一生境內不同生物所佔據嘅生態位／所需資源不同，就唔會出現競爭。',
+          'D. 錯誤；只有同一物種之間先會有競爭，不同物種唔會競爭。'
+        ],
+        correctIdx: 2,
+        explanation: '<strong>錯！</strong>即使生活喺同一生境，只要不同物種所需嘅資源不同（例如林地入面嘅動物唔會同植物爭陽光，或者泥灘唔同雀鳥喙長唔同、食唔同深度嘅沙蟲），<strong>生態位沒有重疊</strong>，便不會出現競爭！',
+        keywords: ['生態位重疊（niche overlap）', '所需資源不同便不會出現競爭']
+      },
+      {
+        id: 5,
+        type: 'mc',
+        paper: 'Paper 1A MC',
+        source: '課本 p.25 程度 2',
+        title: 'Q5. 薇甘菊、鄰近植物與菟絲子關係',
+        question: '薇甘菊係香港常見嘅入侵攀緣植物，會攀附喺鄰近植物上迅速生長，遮擋鄰近植物吸收陽光。另一方面，菟絲子會纏繞薇甘菊生長，用吸收器從薇甘菊吸取營養素。以下哪項正確表示薇甘菊同「鄰近植物」及「菟絲子」嘅關係？',
+        svg: () => '',
+        options: [
+          'A. 與鄰近植物：競爭 ／ 與菟絲子：互利共生',
+          'B. 與鄰近植物：競爭 ／ 與菟絲子：寄生',
+          'C. 與鄰近植物：寄生 ／ 與菟絲子：競爭',
+          'D. 與鄰近植物：偏利共棲 ／ 與菟絲子：寄生'
+        ],
+        correctIdx: 1,
+        explanation: '薇甘菊同鄰近植物爭奪陽光資源（雙方受損 − / −），屬於<strong>競爭</strong>；菟絲子無葉綠素，用吸收器伸入薇甘菊莖組織吸取養分（菟絲子得益 +，薇甘菊受損 −），屬於<strong>寄生</strong>。',
+        keywords: ['爭奪陽光＝競爭（− / −）', '吸收器吸取寄主養分＝寄生（+ / −）']
+      },
+      {
+        id: 6,
+        type: 'mc',
+        paper: 'Paper 1B 數據圖表分析',
+        source: '課本 p.64 Q7 經典高階題',
+        title: 'Q6. 光強度與耐陰性（物種 W、X、Y）',
+        question: '下圖顯示三個植物物種（W、X 和 Y）喺不同光強度下嘅二氧化碳淨吸入量。喺某個光禿區域嘅演替過程中，物種 W 最先定居；但當高大嘅物種 Y 成為優勢種後，物種 W 生長十分緩慢。邊項解釋最準確？',
+        svg: () => `
+          <svg viewBox="0 0 460 205" style="max-width:500px;width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid #e2e8f0;margin:10px 0;">
+            <line x1="55" y1="145" x2="430" y2="145" stroke="#475569" stroke-width="1.8"/>
+            <line x1="55" y1="20" x2="55" y2="180" stroke="#475569" stroke-width="1.8"/>
+            <text x="16" y="105" font-size="10.5" font-weight="700" fill="#334155" transform="rotate(-90 16 105)">CO₂ 淨吸入量</text>
+            <text x="230" y="195" font-size="11" font-weight="700" fill="#334155">光強度 (任意單位)</text>
+            <text x="65" y="160" font-size="10" fill="#64748b">5</text>
+            <text x="145" y="160" font-size="10" fill="#64748b">10</text>
+            <text x="225" y="160" font-size="10" fill="#64748b">15</text>
+            <text x="305" y="160" font-size="10" fill="#64748b">20</text>
+            <!-- Species W (needs high light, high max rate) -->
+            <path d="M55 170 Q135 130 220 68 Q310 30 390 25" fill="none" stroke="#0284c7" stroke-width="3"/>
+            <text x="394" y="30" font-size="12" font-weight="800" fill="#0284c7">物種 W</text>
+            <!-- Species X -->
+            <path d="M55 158 Q115 110 190 92 L390 88" fill="none" stroke="#d97706" stroke-width="3"/>
+            <text x="394" y="92" font-size="12" font-weight="800" fill="#d97706">物種 X</text>
+            <!-- Species Y (shade-tolerant, reaches max at very low light) -->
+            <path d="M55 148 Q85 115 125 112 L390 112" fill="none" stroke="#059669" stroke-width="3"/>
+            <text x="394" y="116" font-size="12" font-weight="800" fill="#059669">物種 Y</text>
+          </svg>
+        `,
+        options: [
+          'A. 物種 Y 成為優勢種後，遮擋陽光使地面光強度下降；W 需要高光強度先有正淨光合作用，所以喺低光強下生長十分緩慢。',
+          'B. 物種 Y 吸收晒土壤入面所有二氧化碳，令 W 無法進行光合作用。',
+          'C. 物種 W 喺高光強度下呼吸速率高過光合速率，所以無法喺早期生長。',
+          'D. 物種 Y 係寄生植物，用吸收器吸走 W 嘅有機養分。'
+        ],
+        correctIdx: 0,
+        explanation: '<strong>DSE 高階圖表解讀：</strong>光禿區域沒有植物遮擋，光強度高，物種 W 在高光強下二氧化碳淨吸入量（淨光合速率）最高，因此最先佔據優勢。但當喬木 Y 長高成為優勢種並<strong>遮擋陽光</strong>後，到達下層嘅光強度大降，唔耐陰嘅先鋒植物 W 光合速率低甚至接近補償點，無法足夠製造食物而生長緩慢！',
+        keywords: ['優勢種遮擋陽光', '到達地面光強度下降', '在競爭中勝出', '淨光合作用速率下降']
+      },
+      {
+        id: 7,
+        type: 'mc',
+        paper: 'Paper 1B 實驗題',
+        source: 'DSE 2019 IB Q9',
+        title: 'Q7. 入侵物種福壽螺 vs 本地螺 K',
+        question: '科學家將外來入侵物種福壽螺同本地螺 K 分別「分開飼養」同「一起飼養」，量度平均質量變化（下圖）。當福壽螺逃逸到濕地後，螺 K 種羣點解會大減？',
+        svg: () => `
+          <svg viewBox="0 0 470 185" style="max-width:520px;width:100%;height:auto;background:#fff;border-radius:12px;border:1px solid #e2e8f0;margin:10px 0;">
+            <!-- Panel 1: Separate -->
+            <rect x="12" y="12" width="215" height="160" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="120" y="30" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">分開飼養</text>
+            <line x1="40" y1="145" x2="210" y2="145" stroke="#475569" stroke-width="1.5"/>
+            <line x1="40" y1="42" x2="40" y2="145" stroke="#475569" stroke-width="1.5"/>
+            <path d="M40 140 Q110 105 205 55" fill="none" stroke="#d97706" stroke-width="2.8"/>
+            <path d="M40 140 Q120 120 205 90" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="5 3"/>
+            <text x="145" y="65" font-size="10.5" font-weight="800" fill="#b45309">福壽螺</text>
+            <text x="155" y="114" font-size="10.5" font-weight="800" fill="#0284c7">螺 K</text>
+
+            <!-- Panel 2: Together -->
+            <rect x="242" y="12" width="215" height="160" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="350" y="30" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">一起飼養</text>
+            <line x1="270" y1="145" x2="440" y2="145" stroke="#475569" stroke-width="1.5"/>
+            <line x1="270" y1="42" x2="270" y2="145" stroke="#475569" stroke-width="1.5"/>
+            <path d="M270 140 Q340 108 435 65" fill="none" stroke="#d97706" stroke-width="2.8"/>
+            <path d="M270 140 Q350 137 435 134" fill="none" stroke="#0284c7" stroke-width="2.5" stroke-dasharray="5 3"/>
+            <text x="375" y="75" font-size="10.5" font-weight="800" fill="#b45309">福壽螺</text>
+            <text x="375" y="128" font-size="10.5" font-weight="800" fill="#e11d48">螺 K (受壓抑!)</text>
+          </svg>
+        `,
+        options: [
+          'A. 兩者屬於偏利共棲，福壽螺生長更快而螺 K 不受影響。',
+          'B. 兩者之間出現種間競爭；福壽螺生長速度較快、較強競爭力，在爭奪食物和空間中勝出，令螺 K 無法獲得足夠食物而種羣下跌。',
+          'C. 福壽螺係螺 K 嘅體內寄生物。',
+          'D. 本地螺 K 只能喺鹽度較高嘅海水生存。'
+        ],
+        correctIdx: 1,
+        explanation: '比較兩幅圖：一起飼養時，福壽螺平均質量仍然迅速上升，但螺 K 生長速率大幅下跌（接近零增長）。證明兩者<strong>生態位重疊，存在種間競爭</strong>，而福壽螺係較強嘅競爭者，在競爭中勝出！',
+        keywords: ['生態位重疊', '種間競爭', '較強競爭者在競爭中勝出', '食物／空間減少']
+      },
+      {
+        id: 8,
+        type: 'builder',
+        paper: 'Paper 1B 結構題 (4分)',
+        source: 'DSE 2014 IB Q5 / 2019 IB Q7 精華',
+        title: 'Q8. 4 分長題目關鍵字組裝訓練',
+        question: '【HKDSE 4 分實戰題】山火燒毀某林地後，土地發生次生演替。試解釋在接下來數十年期間，該處的植物優勢種如何隨時間轉變，以及土壤如何改變。（4 分）',
+        svg: () => '',
+        // Distractors + 4 true marking points
+        chips: [
+          { id: 'c1', text: '1. 土壤已經存在，且泥土內藏有殘留嘅種子、根部及營養繁殖部分，草和蕨率先快速生長成為先鋒羣落。', correct: true },
+          { id: 'c2', text: '2. 植物屍體、枯枝落葉及動物廢物經分解者分解，形成腐殖質，使土壤變得更厚、更肥沃及更具保水力。', correct: true },
+          { id: 'c3', text: '3. 肥沃深厚嘅土壤支持灌木及喬木生長；佢哋長得較高並遮擋陽光，在競爭中勝出，取代草本植物成為優勢種。', correct: true },
+          { id: 'c4', text: '4. 最終物種多樣性及生物量達至最高，形成穩定嘅林地頂級羣落。', correct: true },
+          { id: 'd1', text: '× 地衣孢子率先喺光禿岩石表面定居，透過風化岩石製造第一層土壤。', correct: false },
+          { id: 'd2', text: '× 喬木生長後，到達地面嘅光強度會大幅增加，令更多矮小草本植物繁盛。', correct: false }
+        ],
+        keywords: ['土壤已存在／殘留種子及營養繁殖部分', '增加腐殖質／改善土壤肥力', '遮擋陽光，在競爭中勝出', '形成穩定頂級羣落']
+      }
+    ];
+
+    let currentDrillIdx = 0;
+    const drillSelectedOpt = {}; // drillId -> optIdx
+    const builderSelected = new Set(); // chip ids for Q8
+
+    function renderDrillNav() {
+      const nav = document.getElementById('drill-nav-list');
+      nav.innerHTML = drillsData.map((q, idx) => {
+        const solved = appState.solvedDrills.has(q.id);
+        return `
+          <button class="drill-q-btn ${idx === currentDrillIdx ? 'active' : ''} ${solved ? 'solved' : ''}" onclick="selectDrill(${idx})">
+            <span>Q${q.id}・${q.paper.includes('1B') ? 'Paper 1B' : 'Paper 1A'}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectDrill(idx) {
+      currentDrillIdx = idx;
+      renderDrillNav();
+      renderCurrentDrill();
+    }
+
+    function renderCurrentDrill() {
+      const q = drillsData[currentDrillIdx];
+      const stage = document.getElementById('drill-stage');
+      if (!stage) return;
+
+      const isTeacherLocked = appState.teacherMode && !appState.revealedDrills.has(q.id);
+
+      let bodyHtml = '';
+      if (q.type === 'mc') {
+        const picked = drillSelectedOpt[q.id];
+        const showAnswer = (picked !== undefined) && !isTeacherLocked;
+
+        bodyHtml = `
+          <div class="mc-options">
+            ${q.options.map((opt, idx) => {
+              let cls = 'mc-opt';
+              if (showAnswer) {
+                if (idx === q.correctIdx) cls += ' correct';
+                else if (idx === picked) cls += ' wrong';
+              } else if (picked === idx) {
+                cls += ' correct'; // neutral highlight when hidden in teacher mode
+              }
+              return `<button class="${cls}" onclick="pickDrillOption(${q.id}, ${idx}, event)">${opt}</button>`;
+            }).join('')}
+          </div>
+          ${picked !== undefined && isTeacherLocked ? `
+            <div style="margin-top:14px;">
+              <button class="btn-primary" onclick="revealDrill(${q.id})">👁️ 老師模式：點擊揭曉正確答案與 DSE 關鍵字</button>
+            </div>
+          ` : ''}
+          ${appState.teacherMode && picked === undefined && !appState.revealedDrills.has(q.id) ? `
+            <div style="margin-top:14px;">
+              <button class="btn-outline" onclick="revealDrill(${q.id})">👁️ 老師模式：直接顯示答案與講解</button>
+            </div>
+          ` : ''}
+          ${showAnswer || (appState.teacherMode && appState.revealedDrills.has(q.id)) ? `
+            <div class="stage-explain-box" style="margin-top:14px;">
+              <strong>✅ DSE 解析：</strong>${q.explanation}
+            </div>
+            <div class="gold-keyword-box">
+              <div style="font-weight:800;margin-bottom:6px;">🏅 DSE 得分關鍵字提示框 (Marking Scheme Keywords)：</div>
+              ${q.keywords.map(k => `<span class="gold-chip">${k}</span>`).join('')}
+            </div>
+          ` : ''}
+        `;
+      } else {
+        // Builder Q8
+        const showBuilderAns = !isTeacherLocked && builderSelected.size > 0;
+        bodyHtml = `
+          <p style="font-size:0.88rem;color:var(--slate-600);margin-top:6px;">請從下面揀出 <strong>4 個正確得分要點</strong>（小心入面有 2 個 DSE 常見錯誤陷阱！）：</p>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;">
+            ${q.chips.map(c => `
+              <button class="builder-chip ${builderSelected.has(c.id) ? 'picked' : ''}" onclick="toggleBuilderChip('${c.id}')">
+                ${c.text}
+              </button>
+            `).join('')}
+          </div>
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary" onclick="checkBuilderAnswer()">✔ 批改我組裝嘅 4 分答案</button>
+            ${isTeacherLocked ? `<button class="btn-outline" onclick="revealDrill(${q.id})">👁️ 老師模式：揭曉標準 4 分答案</button>` : ''}
+          </div>
+          <div id="builder-feedback"></div>
+          ${(appState.teacherMode && appState.revealedDrills.has(q.id)) ? `
+            <div class="stage-explain-box" style="margin-top:14px;">
+              <strong>✅ HKDSE 滿分 (4 分) 示範答案：</strong><br>
+              • 泥土已經存在並藏有<strong>殘留種子、根部及營養繁殖部分</strong>，草和蕨率先成為先鋒羣落（1分）；<br>
+              • 植物枯枝落葉及屍體經分解者分解形成<strong>腐殖質</strong>，令土壤變厚及更肥沃（1分）；<br>
+              • 灌木及喬木得以生長並<strong>遮擋陽光，在競爭中勝出</strong>，取代草本植物成為優勢種（1分）；<br>
+              • 最終物種多樣性及生物量達至最高，形成穩定<strong>頂級羣落</strong>（1分）。
+            </div>
+            <div class="gold-keyword-box">
+              <div style="font-weight:800;margin-bottom:6px;">🏅 DSE 得分關鍵字提示框：</div>
+              ${q.keywords.map(k => `<span class="gold-chip">${k}</span>`).join('')}
+            </div>
+          ` : ''}
+        `;
+      }
+
+      stage.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="pill-tag tag-plus">${q.paper}</span>
+            <span class="pill-tag tag-gold">${q.source}</span>
+          </div>
+          <span style="font-size:0.82rem;font-weight:700;color:var(--slate-500);">題目 ${currentDrillIdx + 1} / ${drillsData.length}</span>
+        </div>
+        <h2 style="font-size:1.18rem;font-weight:800;color:var(--emerald-900);margin-bottom:8px;">${q.title}</h2>
+        <p style="font-size:0.98rem;font-weight:600;color:var(--slate-800);">${q.question}</p>
+        ${q.svg()}
+        ${bodyHtml}
+        <div style="display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--slate-200);">
+          <button class="btn-outline" ${currentDrillIdx === 0 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''} onclick="selectDrill(${Math.max(0, currentDrillIdx - 1)})">← 上一題</button>
+          <button class="btn-primary" ${currentDrillIdx === drillsData.length - 1 ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''} onclick="selectDrill(${Math.min(drillsData.length - 1, currentDrillIdx + 1)})">下一題 →</button>
+        </div>
+      `;
+    }
+
+    function pickDrillOption(qId, optIdx, ev) {
+      drillSelectedOpt[qId] = optIdx;
+      const q = drillsData.find(d => d.id === qId);
+      if (!appState.teacherMode && q && optIdx === q.correctIdx) {
+        if (!appState.solvedDrills.has(qId)) {
+          appState.solvedDrills.add(qId);
+          updateMasteryHUD();
+          renderDrillNav();
+        }
+        const rect = ev.target.getBoundingClientRect();
+        spawnLeafConfetti(rect.left + rect.width / 2, rect.top);
+      }
+      renderCurrentDrill();
+    }
+
+    function revealDrill(qId) {
+      appState.revealedDrills.add(qId);
+      const q = drillsData.find(d => d.id === qId);
+      if (q && q.type === 'mc' && drillSelectedOpt[qId] === q.correctIdx) {
+        appState.solvedDrills.add(qId);
+        updateMasteryHUD();
+        renderDrillNav();
+      }
+      renderCurrentDrill();
+    }
+
+    function toggleBuilderChip(chipId) {
+      if (builderSelected.has(chipId)) builderSelected.delete(chipId);
+      else builderSelected.add(chipId);
+      renderCurrentDrill();
+    }
+
+    function checkBuilderAnswer() {
+      const q = drillsData.find(d => d.id === 8);
+      const fb = document.getElementById('builder-feedback');
+      const picked = [...builderSelected];
+      const wrongPicked = picked.filter(id => id.startsWith('d'));
+      const rightPicked = picked.filter(id => id.startsWith('c'));
+
+      if (wrongPicked.length > 0) {
+        fb.innerHTML = `
+          <div class="feedback-banner show err">
+            ⚠️ <strong>注意陷阱！</strong>你揀咗錯誤選項：<br>
+            ${wrongPicked.includes('d1') ? '• 次生演替<strong>已經有土壤</strong>，先鋒羣落係草同蕨，<strong>唔係地衣</strong>！<br>' : ''}
+            ${wrongPicked.includes('d2') ? '• 喬木長高成為優勢種後會遮擋陽光，令到達地面嘅光強度<strong>大幅下降</strong>（唔係增加）！<br>' : ''}
+          </div>
+        `;
+        return;
+      }
+
+      if (rightPicked.length < 4) {
+        fb.innerHTML = `<div class="feedback-banner show err">仲差 ${4 - rightPicked.length} 個得分要點！請揀齊全部 4 個正確步驟。</div>`;
+        return;
+      }
+
+      appState.solvedDrills.add(8);
+      appState.revealedDrills.add(8);
+      updateMasteryHUD();
+      renderDrillNav();
+      spawnLeafConfetti();
+      fb.innerHTML = `
+        <div class="feedback-banner show ok">
+          🎉 <strong>滿分 4/4！</strong>你成功組織晒所有 HKDSE 次生演替關鍵得分點！
+        </div>
+        <div class="gold-keyword-box">
+          <div style="font-weight:800;margin-bottom:6px;">🏅 DSE 得分關鍵字提示框 (Marking Scheme Keywords)：</div>
+          ${q.keywords.map(k => `<span class="gold-chip">${k}</span>`).join('')}
+        </div>
+      `;
+    }
+
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderConceptCards();
+      initMatchingGame('timed');
+      setSuccessionMode('primary');
+      renderDrillNav();
+      renderCurrentDrill();
+      updateMasteryHUD();
+    });
+  </script>
+</body>
+</html>
